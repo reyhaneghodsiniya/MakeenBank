@@ -1,0 +1,23 @@
+import os
+import psycopg 
+from dotenv import load_dotenv
+load_dotenv()
+# def get_connection():
+#     connection=psycopg.connect(
+#         host=os.getenv('DB_HOST'),
+#         port=os.getenv('DB_PORT'),
+#         dbname=os.getenv('DB_NAME'),
+#         user=os.getenv('DB_USER'),
+#         password=os.getenv('DB_PASSWORD')
+#     )
+#     return connection
+from psycop_pool import AsyncConnectionPool
+pool=AsyncConnectionPool(
+    conninfo=(
+        f'host={os.getenv('DB_HOST')} port={os.getenv('DB_PORT')} dbname={os.getenv('DB_NAME')} user={os.getenv('DB_USER')} password={os.getenv('DB_PASSWORD')}'
+    ),
+    min_size=5,
+    max_size=5,
+    open=True
+)
+
