@@ -11,7 +11,8 @@ load_dotenv()
 #         password=os.getenv('DB_PASSWORD')
 #     )
 #     return connection
-from psycop_pool import AsyncConnectionPool
+
+from psycopg_pool import AsyncConnectionPool
 pool=AsyncConnectionPool(
     conninfo=(
         f'host={os.getenv('DB_HOST')} port={os.getenv('DB_PORT')} dbname={os.getenv('DB_NAME')} user={os.getenv('DB_USER')} password={os.getenv('DB_PASSWORD')}'
@@ -20,4 +21,5 @@ pool=AsyncConnectionPool(
     max_size=5,
     open=True
 )
+
 

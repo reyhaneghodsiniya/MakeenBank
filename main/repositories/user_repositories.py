@@ -1,25 +1,66 @@
-from main.database.connection import pool
-
-def get_user_by_accountnumber():
-    pass
-def get_user_by_telegram_id():
-    pass
-def show_users():
-    pass
-def update_user():
-    pass
-def remove_user():
-    pass
-def add_user():
-    pass
-async def get_user_by_id(user_id):
-   async with pool.connection() as conn:# یک کانکشن از پول میگیره و بعده برمیگردونه
-        async with conn.cursor() as cursor:# ابزاریه برای کار با کویری
-            await cursor.execute( # قابلیت اون ابزار 
-                "SELECT * FROM users WHERE user_id = %s",
-                (user_id,)
-            )
-            return await cursor.fetchone() #قابلیت اون ابزار 
+class UserRepositories(BaseRepositories):
+    def __init__(self,pool):
+        super().__init__(pool)
+    
+    async def get_user_by_accountnumber(self, account_number):
+        return await self.fetchone(
+            '''
+                SELECT * FROM users WHERE account_number= %s
+            ''',
+            (account_number,)     
+        )
+    async def get_user_by_telegram_id(self,telegram_id):
+        return await self.fetchone(
+            '''
+                SELECT * FROM users WHERE telegram_id= %s
+            ''',
+            (telegram_id,)     
+        )
+    async def show_users(self):
+        return await self.fetchall(
+                  '''
+                    SELECT * FROM users
+                 '''  
+                )
+    async def update_user(self,new_pin,user_id):
+         return await self.commit(
+                 ''''
+                     UPDATE users
+                     SET pin=%s
+                     WHERE user_id=%s
+                 ''',
+                    (new_pin,user_id)
+                 )
+    async def remove_user(self,user_id):
+         return await self.commit(
+             ''''
+                DELETE FROM users WHERE user_id=%s
+             ''',
+             (user_id,)
+         )
+    async def add_user(self,telegram_id,pin,acount_number,balance):
+        return await self.commit(
+                    '''
+                     INSERT INTO users(telegram_id,pin,acount_number,balance) VALUES(%s,%s,%s,%s)
+                    ''',
+                    (telegram_id,pin,acount_number,balance) 
+                )
+    
+    async def get_user_by_id(self,user_id):
+        return await self.fetchone( 
+                    "SELECT * FROM users WHERE user_id = %s",
+                    (user_id,)
+                )
+    
+        
+    # async def get_user_by_id(user_id):
+    #     async with pool.connection() as conn:# یک کانکشن از پول میگیره و بعده برمیگردونه
+    #         async with conn.cursor() as cursor:# ابزاریه برای کار با کویری
+    #             await cursor.execute( # قابلیت اون ابزار 
+    #                 "SELECT * FROM users WHERE user_id = %s",
+    #                 (user_id,)
+    #             )
+    #     return await cursor.fetchone() #قابلیت اون ابزار 
         
 #cursor.close() 
 #fetchall # همه ردیف های نتیجه رو بر میگردونه
