@@ -5,38 +5,82 @@ class TransactionRepositories(BaseRepositories):
     async def add_transaction (self,user_id, transaction_type,transaction_category,amount):
      return await self.commit(
          '''
-         INSERT INTO transaction (user_id, transaction_type,transaction_category,amount) VALUES (%s,%s,%s,%s)
+         INSERT INTO transactions (user_id, transaction_type,transaction_category,amount) VALUES (%s,%s,%s,%s)
          ''',
          (user_id, transaction_type,transaction_category,amount)
      )
     async def get_transacton_by_id(self,transaction_id):
      return await self.fetchone(
          '''
-            SELECT * FROM transaction WHERE transaction_id=%s
+            SELECT * FROM transactions WHERE transaction_id=%s
          ''',
          (transaction_id,)
      )
-    async def get_user_transction(self,user_id):
+    async def get_user_transactions(self,user_id):
+        return await self.fetchall(
+            '''
+                SELECT * FROM transactions WHERE user_id=%s
+            ''',
+            (user_id,)
+        )
+    async def get_all_transactions(self):
         return await self.fetchall(
             '''
                 SELECT * FROM transactions
             ''',
-            ()
         )
-    async def get_all_transaction():
-     pass
-    async def get_user_recent_transaction():
-      pass
-    async def get_user_transaction_by_type():
-     pass
-    async def get_user_transaction_by_min_amount():
-     pass
-    async def get_user_transaction_count():
-     pass
-    async def get_transaction_by_date_range():
-     pass
-    async def get_user_transaction_by_date_range():
-     pass
+    async def get_recent_transactions(self, user_id):
+        return await self.fetchall(
+            """
+                SELECT * FROM transactions WHERE user_id = %s
+                AND created_at >= NOW() - INTERVAL '1 month'
+                ORDER BY created_at DESC
+            """,
+            (user_id,)
+        )
+    async def recent_transactions(self):
+        return await self.fetchall(
+            '''
+                SELECT * FRON transaction WHERE created_at>= NOW()-INTERVAL '1 month'
+                ORDER BY created_at DESC
+            '''
+            
+        )
+    async def get_user_transactions_by_type(self,user_id,transaction_type):
+        return await self.fetchall(
+           '''
+                SELECT * FROM transactions
+                WHERE user_id=%s
+                AND transaction_type=%s
+           ''',
+           (user_id,transaction_type)
+        )
+    async def get_user_transaction_count(self,user_id):
+        return await self.fetchone(
+            '''
+                SELECT COUNT(*) transactions WHERE user_id=%s
+            ''',
+            (user_id,)
+        )
+    async def get_transaction_by_date_range(self,start_date,end_date):
+        return await self.fetchall(
+            '''
+                SELECT * FROM transactions WHERE created_at>= %s
+                AND created_at=< %s
+            ''',
+            (start_date,end_date)
+            
+        )
+    async def get_user_transaction_by_date_range(self,user_id,start_date,end_date):
+        return await self.fetchall(
+            '''
+                SELECT * FROM transactions WHERE user_id=%s
+                AND created_at>= %s
+                AND created_at=< %s
+            ''',
+            (user_id,start_date,end_date)
+            
+        )
 
 
 # هر کدوم از اینا که نیاز به منطق دارن وارد ترنزاکشنسرویس میشن
