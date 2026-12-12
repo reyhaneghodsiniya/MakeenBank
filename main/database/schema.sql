@@ -1,7 +1,8 @@
 CREATE TYPE transaction_type_enum AS ENUM (
     'deposit',
     'withdraw',
-    'transfer'
+    'transfer',
+	'payment'
 );
 
 CREATE TYPE transaction_category_enum AS ENUM (
@@ -27,7 +28,7 @@ CREATE TABLE transactions(
 	user_id INT NOT NULL REFERENCES users(user_id),
 	transaction_type transaction_type_enum NOT NULL,
 	amount NUMERIC(18,2) NOT NULL CHECK(amount>0),
-	transaction_category transaction_category_enum NOT NULL ,
+	transaction_category transaction_category_enum,
 	created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 

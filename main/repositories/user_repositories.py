@@ -2,13 +2,6 @@ class UserRepositories(BaseRepositories):
     def __init__(self,pool):
         super().__init__(pool)
     
-    async def get_user_by_accountnumber(self, account_number):
-        return await self.fetchone(
-            '''
-                SELECT * FROM users WHERE account_number= %s
-            ''',
-            (account_number,)     
-        )
     async def get_user_by_telegram_id(self,telegram_id):
         return await self.fetchone(
             '''
@@ -31,6 +24,16 @@ class UserRepositories(BaseRepositories):
                  ''',
                     (new_pin,user_id)
                  )
+    async def update_balance(self, user_id, amount, conn=None):
+        return await self.commit(
+            '''
+                UPDATE users
+                SET balance = balance + %s
+                WHERE user_id = %s
+            ''',
+            (amount, user_id),
+            conn=conn
+        )
     async def remove_user(self,user_id):
          return await self.commit(
              ''''
@@ -51,7 +54,34 @@ class UserRepositories(BaseRepositories):
                     "SELECT * FROM users WHERE user_id = %s",
                     (user_id,)
                 )
-    
+    async def get_user_balance_for_update(self, user_id, conn=None):
+        return await self.fetchone(
+            '''
+                SELECT balance FROM users
+                WHERE user_id = %s
+                FOR UPDATE
+            ''',
+            (user_id,),
+            conn=conn
+        )
+    async def get_user_balance(self, user_id):
+        return await self.fetchone(
+            '''
+                SELECT balance FROM users
+                WHERE user_id = %s
+            ''',
+            (user_id,)
+        )
+    async def get_user_by_accountnumber(self, account_number, conn=None):
+        return await self.fetchone(
+            '''
+                SELECT user_id, balance
+                FROM users
+                WHERE account_number = %s
+            ''',
+            (account_number,),
+            conn=conn
+         )
         
     # async def get_user_by_id(user_id):
     #     async with pool.connection() as conn:# یک کانکشن از پول میگیره و بعده برمیگردونه

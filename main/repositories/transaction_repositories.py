@@ -2,12 +2,13 @@ class TransactionRepositories(BaseRepositories):
     def __init__(self,pool):
         super().__init__(pool)
         
-    async def add_transaction (self,user_id, transaction_type,transaction_category,amount):
+    async def add_transaction (self,user_id, transaction_type,transaction_category,amount,conn=None):
      return await self.commit(
          '''
          INSERT INTO transactions (user_id, transaction_type,transaction_category,amount) VALUES (%s,%s,%s,%s)
          ''',
-         (user_id, transaction_type,transaction_category,amount)
+         (user_id, transaction_type,transaction_category,amount),
+         conn=conn
      )
     async def get_transacton_by_id(self,transaction_id):
      return await self.fetchone(
