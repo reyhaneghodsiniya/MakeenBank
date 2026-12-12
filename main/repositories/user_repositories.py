@@ -2,12 +2,13 @@ class UserRepositories(BaseRepositories):
     def __init__(self,pool):
         super().__init__(pool)
     
-    async def get_user_by_telegram_id(self,telegram_id):
+    async def get_user_by_telegram_id(self,telegram_id,conn=None):
         return await self.fetchone(
             '''
                 SELECT * FROM users WHERE telegram_id= %s
             ''',
-            (telegram_id,)     
+            (telegram_id,),
+            conn=conn
         )
     async def show_users(self):
         return await self.fetchall(
@@ -41,12 +42,12 @@ class UserRepositories(BaseRepositories):
              ''',
              (user_id,)
          )
-    async def add_user(self,telegram_id,pin,acount_number,balance):
+    async def add_user(self,telegram_id,pin,account_number,balance):
         return await self.commit(
                     '''
-                     INSERT INTO users(telegram_id,pin,acount_number,balance) VALUES(%s,%s,%s,%s)
+                     INSERT INTO users(telegram_id,pin,account_number,balance) VALUES(%s,%s,%s,%s)
                     ''',
-                    (telegram_id,pin,acount_number,balance) 
+                    (telegram_id,pin,account_number,balance) 
                 )
     
     async def get_user_by_id(self,user_id):
