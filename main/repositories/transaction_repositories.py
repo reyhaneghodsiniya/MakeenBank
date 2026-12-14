@@ -17,6 +17,13 @@ class TransactionRepositories(BaseRepositories):
          ''',
          (transaction_id,)
      )
+    async def get_user_transacton_by_id(self,transaction_id,user_id):
+        return await self.fetchone(
+         '''
+            SELECT * FROM transactions WHERE transaction_id=%s AND user_id=%s
+         ''',
+         (transaction_id,user_id)
+     )
     async def get_user_transactions(self,user_id):
         return await self.fetchall(
             '''
@@ -42,7 +49,7 @@ class TransactionRepositories(BaseRepositories):
     async def recent_transactions(self):
         return await self.fetchall(
             '''
-                SELECT * FRON transaction WHERE created_at>= NOW()-INTERVAL '1 month'
+                SELECT * FROM transaction WHERE created_at>= NOW()-INTERVAL '1 month'
                 ORDER BY created_at DESC
             '''
             
@@ -59,14 +66,14 @@ class TransactionRepositories(BaseRepositories):
     async def get_user_transaction_count(self,user_id):
         return await self.fetchone(
             '''
-                SELECT COUNT(*) transactions WHERE user_id=%s
+                SELECT COUNT(*) FROM transactions WHERE user_id=%s
             ''',
             (user_id,)
         )
     async def get_transaction_by_date_range(self,start_date,end_date):
         return await self.fetchall(
             '''
-                SELECT * FROM transactions WHERE created_at>= %s
+                SELECT * FROM transactions WHERE created_at=>%s
                 AND created_at=< %s
             ''',
             (start_date,end_date)
@@ -76,7 +83,7 @@ class TransactionRepositories(BaseRepositories):
         return await self.fetchall(
             '''
                 SELECT * FROM transactions WHERE user_id=%s
-                AND created_at>= %s
+                AND created_at=> %s
                 AND created_at=< %s
             ''',
             (user_id,start_date,end_date)
