@@ -6,4 +6,3 @@ class Transaction():
         self.amount=amount
         self.transaction_category=transaction_category
         self.created_at=created_at
-        
