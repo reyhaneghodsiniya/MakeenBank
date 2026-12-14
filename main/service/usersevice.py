@@ -3,7 +3,15 @@ class UserService:
     def __init__(self,pool,user_repository):
         self.pool=pool
         self.user_repository=user_repository
-        
+
+    async def check_user_for_login(self, telegram_id):
+        user = await self.user_repository.get_user_by_telegram_id(telegram_id)
+        if user is None:
+            return None, "register"
+        if not user.is_active:
+            return None, "inactive"
+        return user, "login"
+
     async def login(self, telegram_id, pin):
         async with self.pool.connection() as conn:
             user = await self.user_repository.get_user_by_telegram_id(telegram_id,conn=conn)

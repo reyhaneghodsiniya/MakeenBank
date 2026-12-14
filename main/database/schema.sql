@@ -33,7 +33,7 @@ CREATE TABLE transactions(
 	transaction_category transaction_category_enum,
 	created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
-  
+
 
 
 
