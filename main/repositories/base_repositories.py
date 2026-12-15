@@ -121,3 +121,12 @@ class BaseRepositories:
             (value,)
         )
         return result[0]
+    async def delete(self,attribute,value,conn=None):
+        await self.commt(
+            f'''
+                DELETE FROM {self.table}
+                WHERE {attribute} = %s
+            ''',
+            (value,),
+            conn=conn
+        )
