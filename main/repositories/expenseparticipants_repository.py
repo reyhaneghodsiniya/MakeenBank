@@ -1,4 +1,4 @@
-class ExpenseParticipantsRepository(BaseRepository):
+class ExpenseParticipantsRepository(BaseRepositories):
     def __init__(pool):
         super().__init__(pool,ExpenseParticipants,'expense_participants')
         \

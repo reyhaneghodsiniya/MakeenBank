@@ -5,7 +5,7 @@ VALID_PAYMENT_CATEGORIES = {
     "gift_card",
     "other"
 }
-class TransactionService:
+class TransactionService(BaseServices):
 
     def __init__(self, pool, user_repository, transaction_repository):
         self.pool = pool

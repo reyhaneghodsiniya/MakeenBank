@@ -104,7 +104,7 @@ class BaseRepositories:
         columns = ', '.join(data.keys())
         a = ', '.join(['%s'] * len(data))
         values = tuple(data.values())
-        return await self.commit(
+        await self.commit(
              f'''
                 INSERT INTO {self.table} ({columns})
                 VALUES ({a})

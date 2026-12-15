@@ -1,4 +1,4 @@
-class SharedExpensesRepository(BaseRepository):
+class SharedExpensesRepository(BaseRepositories):
     def __init__(pool):
         super().__init__(pool,SharedExpences,'shared_expenses')
     async def add_shared_expense(self,data:dict,conn=None):

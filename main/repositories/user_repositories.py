@@ -3,7 +3,7 @@ class UserRepositories(BaseRepositories):
         super().__init__(pool,User,'users')
     
     async def get_user_by_telegram_id(self,telegram_id,conn=None):
-        conditions={'teledram_id':telegram_id}
+        conditions={'telegram_id':telegram_id}
         return  await self.get_by_attribute(conditions,conn)
     
     async def get_users(self,conn=None):
@@ -14,8 +14,8 @@ class UserRepositories(BaseRepositories):
         await self.update('user_id',user_id,new_pin,conn)
     
     async def update_balance(self, user_id, amount, conn=None):
-        balance=await self.get_user_balanc_for_update(user_id,conn)
-        new_balance={'balanc':balance+amount}
+        balance=await self.get_user_balance_for_update(user_id,conn)
+        new_balance={'balance':balance+amount}
         await self.update('user_id',user_id,new_balance,conn)
         
     async def deactive_user(self,user_id,conn=None):

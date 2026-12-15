@@ -1,5 +1,5 @@
 import bcrypt
-class UserService:
+class UserService(BaseServices):
     def __init__(self,pool,user_repository):
         self.pool=pool
         self.user_repository=user_repository
