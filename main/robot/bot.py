@@ -8,7 +8,9 @@ from main.database.connection import pool
 from main.repositories.transaction_repositories import TransactionRepositories
 from main.repositories.user_repositories import UserRepositories
 from main.robot.handlers.error_handler import error_handler
+from main.robot.handlers.login_handler import receive_login_pin
 from main.robot.handlers.start_handler import start_handler
+from main.robot.states import LOGIN_PIN
 from main.service.transactionservice import TransactionService
 from main.service.usersevice import UserService
 
@@ -60,7 +62,19 @@ def build_application() -> Application:
 
     # ربات بانکی فقط در چت خصوصی کار می‌کند، نه در گروه
     private = filters.ChatType.PRIVATE
-    application.add_handler(CommandHandler("start", start_handler, filters=private))
+
+    # گفتگوی ورود: /start شروع می‌کند و بعد منتظر PIN می‌ماند.
+    # fallbacks: اگر وسط گفتگو دوباره /start زده شد، از اول شروع می‌شود.
+    auth_conversation = ConversationHandler(
+        entry_points=[CommandHandler("start", start_handler, filters=private)],
+        states={
+            LOGIN_PIN: [
+                MessageHandler(private & filters.TEXT & ~filters.COMMAND, receive_login_pin)
+            ],
+        },
+        fallbacks=[CommandHandler("start", start_handler, filters=private)],
+    )
+    application.add_handler(auth_conversation)
 
     application.add_error_handler(error_handler)
     return application
