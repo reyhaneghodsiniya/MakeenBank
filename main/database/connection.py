@@ -19,7 +19,7 @@ pool=AsyncConnectionPool(
     ),
     min_size=5,
     max_size=5,
-    open=True
+    open=False
 )
 
 
