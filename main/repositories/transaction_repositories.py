@@ -1,6 +1,6 @@
 class TransactionRepositories(BaseRepositories):
     def __init__(self,pool):
-        super().__init__(pool)
+        super().__init__(pool,Transactions)
         
     async def add_transaction (self,user_id, transaction_type,transaction_category,amount,conn=None):
      return await self.commit(
