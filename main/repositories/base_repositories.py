@@ -113,3 +113,11 @@ class BaseRepositories:
              , values,
              conn=conn
              )
+    async def count(self,attribute,value):
+        result=await self.fetchone(
+            f'''
+                  SELECT COUNT(*) FROM {self.tabale} WHERE {attribute}=%s
+            ''',
+            (value,)
+        )
+        return result[0]

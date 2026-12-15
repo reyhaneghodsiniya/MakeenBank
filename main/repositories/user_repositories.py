@@ -6,8 +6,8 @@ class UserRepositories(BaseRepositories):
         conditions={'teledram_id':telegram_id}
         return  await self.get_by_attribute(conditions,conn)
     
-    async def show_users(self,conn=None):
-        return await self.get_table()
+    async def get_users(self,conn=None):
+        return await self.get_table(conn)
     
     async def update_user(self,new_pin,user_id,conn=None):
         new_pin={'pin':new_pin}
@@ -38,7 +38,7 @@ class UserRepositories(BaseRepositories):
         return  await self.get_by_attribute(conditions,conn)
     
     async def get_user_balance_for_update(self, user_id, conn=None):
-        return await self.fetchone(
+        result= await self.fetchone(
             '''
                 SELECT balance FROM users
                 WHERE user_id = %s
@@ -47,14 +47,16 @@ class UserRepositories(BaseRepositories):
             (user_id,),
             conn=conn
         )
+        return result[0]
     async def get_user_balance(self, user_id):
-        return await self.fetchone(
+        result= await self.fetchone(
             '''
                 SELECT balance FROM users
                 WHERE user_id = %s
             ''',
             (user_id,)
         )
+        return result[0]
         
     # async def get_user_by_id(user_id):
     #     async with pool.connection() as conn:# یک کانکشن از پول میگیره و بعده برمیگردونه
