@@ -47,8 +47,27 @@ class ExpenseParticipantsRepository(BaseRepository):
             conn=conn  
         )
     
-    async def get_total_user_credit():
-        pass
+    async def get_total_user_credit(self,user_id,conn=None):
+        result=await self.fetchone(
+            '''
+                SELECT COALESCE(SUM(ep.amount), 0) FROM expense_pasticipants AS ep
+                JOIN shared_expenses AS se on ep.expense_id=se.expense_id
+                WHERE se.creator_id=%s AND ep.is_paid=%s
+                
+            ''',
+            (user_id,False),
+            conn=conn  
+        )
+        return result[0]
     
-    async def get_user_credit_details():
-        pass
+    async def get_user_credit_details(self,user_id,conn=None):
+            return await self.fetchall(# لیستی از تاپل هاست موثع نمایش حواست باش
+            '''
+                SELECT ep.user_id ,SUM(ep.amount) AS total_credit FROM shared_expenses AS se
+                JOIN expense_participants AS ep ON se.expense_id = ep.expense_id
+                WHERE se.creator_id = %s AND ep.user_id != se.creator_id AND ep.is_paid = FALSE
+                GROUP BY ep.user_id;
+            ''',
+            (user_id,),
+            conn=conn  
+        )
