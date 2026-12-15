@@ -90,12 +90,12 @@ class BaseRepositories:
         )
     async def update(self, attribute, value, data,conn=None):
         columns = ", ".join(f"{column} = %s" for column in data)
-        values = tuple(data.values()) + (value,)
+        values =  (value,)+tuple(data.values())
         return await self.commit(
             f'''
                 UPDATE {self.table}
-                SET {columns}
-                WHERE {attribute} = %s
+                SET {attribute} = %s
+                WHERE  {columns}
     
             '''
             , values,
@@ -121,12 +121,15 @@ class BaseRepositories:
             (value,)
         )
         return result[0]
-    async def delete(self,attribute,value,conn=None):
+    
+    async def delete(self,data,conn=None):
+        columns = ", ".join(f"{column} = %s" for column in data)
+        values = tuple(data.values())
         await self.commt(
             f'''
                 DELETE FROM {self.table}
-                WHERE {attribute} = %s
+                WHERE {columns}
             ''',
-            (value,),
+            values,
             conn=conn
         )
