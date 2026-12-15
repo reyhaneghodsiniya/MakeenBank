@@ -26,7 +26,6 @@ class BaseRepositories:
             async with connection.cursor() as cursor:
                 await cursor.execute(query, params)
                 return await cursor.fetchall()
-
     async def commit(self, query, params=(), conn=None):
         if conn is not None:
             async with self.get_connection(conn) as connection:

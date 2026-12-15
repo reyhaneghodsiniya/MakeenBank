@@ -36,7 +36,7 @@ class TransactionRepositories(BaseRepositories):
         return await self.count('user_id',user_id)
     
     async def get_recent_transactions(self, user_id):
-        return await self.fetchall(
+        return await self.fetchall_model(
             """
                 SELECT * FROM transactions WHERE user_id = %s
                 AND created_at >= NOW() - INTERVAL '1 month'
@@ -45,12 +45,10 @@ class TransactionRepositories(BaseRepositories):
             (user_id,)
         )
     async def recent_transactions(self):
-        return await self.fetchall(
+        return await self.fetchall_model(
             '''
                 SELECT * FROM transaction WHERE created_at>= NOW()-INTERVAL '1 month'
                 ORDER BY created_at DESC
             '''
             
         )
-
-# هر کدوم از اینا که نیاز به منطق دارن وارد ترنزاکشنسرویس میشن

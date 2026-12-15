@@ -13,11 +13,42 @@ class ExpenseParticipantsRepository(BaseRepository):
         data={'user_id':user_id,'expense_id':expense_id}
         await self.update('amount',new_amount,data,conn)
         
-    async def get_participants_by_expense_id():
-        return await 
-    async def update_participant_paid_stutus():
+    async def get_participants_by_expense_id(self,expense_id,conn=None):
+        data={'expense_id':expense_id}
+        result= await self.get_all_by_attribute(data,conn)
+        users=[user.user_id for user in result]
+        return users
+    
+    async def update_participant_paid_status(self,user_id,expense_id,conn=None):
+        data={'user_id':user_id,'expense_id':expense_id}
+        await self.update('is_paid',True,data,conn)
+    
+    async def get_total_user_debt(self,user_id,conn=None):
+        result= await self.fetchone(
+            '''
+                SELECT COALESCE(SUM(amount), 0) FROM expense_participants WHERE user_id= %s AND is_paid= %s
+            ''',
+            (user_id,False),
+            conn=conn 
+        )
+        return result[0]
+    
+    async def get_user_debt_details(self,user_id,conn=None):
+        return await self.fetchall( # لیستی از تاپل هاست موثع نمایش حواست باشه
+            '''
+                SELECT se.creator_id, SUM(ep.amount) AS total_debt
+                FROM expense_participants AS ep
+                JOIN shared_expenses AS se ON ep.expense_id = se.expense_id
+                WHERE ep.user_id = %s
+                AND ep.is_paid = %s
+                GROUP BY se.creator_id;
+            ''',
+            (user_id,False),
+            conn=conn  
+        )
+    
+    async def get_total_user_credit():
         pass
-    async def get_user_debt():
-        pass
-    async def get_user_credit():
+    
+    async def get_user_credit_details():
         pass
