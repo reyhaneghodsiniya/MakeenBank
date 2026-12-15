@@ -1,10 +1,10 @@
 from contextlib import asynccontextmanager
 
 class BaseRepositories:
-    def __init__(self, pool,model,table,primary_key):
+    def __init__(self, pool,model,table):
         self.pool = pool
         self.model=model
-        self.tabale=table
+        self.table=table
     @asynccontextmanager# خروجی ما کانتکش منیجره و ما باید مدیریتش کنیم / مدیریت توقف و ادامه رو انجام می‌ده.
     async def get_connection(self, conn=None):
 
@@ -42,7 +42,7 @@ class BaseRepositories:
             return None
         columns=[column.name for column in cursor.description] # اطلاعات ستون هایی ک کویری برگردونده رو در اختیارمون میزاره
         row_dict=dict(zip(columns,row))
-        return self.modol(**row_dict)
+        return self.model(**row_dict)
     
     async def fetchone_model(self, query, params=(), conn=None):
         async with self.get_connection(conn) as connection:
@@ -58,7 +58,7 @@ class BaseRepositories:
                 return [self.row_to_model(row,cursor) for row in rows]
     async def get_table(self,conn=None):
         return await self.fetchall_model(
-            '''
+            f'''
             SELECT * FROM {self.table}
             
             ''',
@@ -66,7 +66,7 @@ class BaseRepositories:
             )
     async def get_by_attribute(self,conditions,conn=None):
         if not conditions:
-            return await self.get_table()
+            return await self.get_table(conn)
         values=tuple(conditions.values())
         conditions='AND'.join(f'{condition}=%s'for condition in conditions)
         return await self.fetchone_model(
@@ -116,7 +116,7 @@ class BaseRepositories:
     async def count(self,attribute,value):
         result=await self.fetchone(
             f'''
-                  SELECT COUNT(*) FROM {self.tabale} WHERE {attribute}=%s
+                  SELECT COUNT(*) FROM {self.table} WHERE {attribute}=%s
             ''',
             (value,)
         )
