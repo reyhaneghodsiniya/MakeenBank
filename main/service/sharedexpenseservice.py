@@ -24,9 +24,16 @@ class ExpenseService(BaseService):
             result += user['amount']
         if result != total_amount:
             raise ValueError("Total expense amount must equal the sum of user shares.")
-    
-    async def delete_expense(self):
-        pass
+        
+    async def delete_expense(self, creator_id, expense_id):
+        data = {'creator_id': creator_id,'expense_id': expense_id}
+        async with self.get_connection_and_transaction() as conn:
+            result = await self.expense_repository.attribute_exists(data, conn=conn)
+            if not result:
+                raise ValueError("Expense not found or creator is not authorized.")
+
+            await self.expense_repository.delete_shared_expense(data,conn=conn)
     
     async def update_expense(self):
         pass
+    

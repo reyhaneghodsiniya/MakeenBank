@@ -67,22 +67,22 @@ class BaseRepositories:
         if not conditions:
             return await self.get_table(conn)
         values=tuple(conditions.values())
-        conditions='AND'.join(f'{condition}=%s'for condition in conditions)
+        where_cluse='AND'.join(f'{condition}=%s'for condition in conditions)
         return await self.fetchone_model(
             f'''
-                SELECT * FROM {self.table} WHERE {conditions}
+                SELECT * FROM {self.table} WHERE {where_cluse}
             ''',
         values,
         conn=conn
         )
     async def get_all_by_attribute(self,conditions:dict,conn=None):
         if not conditions:
-            return await self.get_table()
+            return await self.get_table(conn)
         values=tuple(conditions.values())
-        conditions='AND'.join(f'{condition}=%s'for condition in conditions)
+        where_cluse='AND'.join(f'{condition}=%s'for condition in conditions)
         return await self.fetchall_model(
             f'''
-                SELECT * FROM {self.table} WHERE {conditions}
+                SELECT * FROM {self.table} WHERE {where_cluse}
             ''',
             values,
             conn=conn
@@ -142,6 +142,22 @@ class BaseRepositories:
             ''',
             (value,),
             conn=conn
+        )
+        if result:
+            return True
+        return False
+    
+    async def attribute_exists(self, conditions: dict, conn=None):
+        where_cluse = ' AND '.join(f"{attribute} = %s" for attribute in conditions)
+        values = tuple(conditions.values())
+        result = await self.fetchone(
+        f'''
+            SELECT 1 FROM {self.table}
+            WHERE {where_cluse}
+            FOR UPDATE
+        ''',
+        values,
+        conn=conn
         )
         if result:
             return True
