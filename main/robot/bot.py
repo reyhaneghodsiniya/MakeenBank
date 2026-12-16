@@ -1,3 +1,4 @@
+from telegram.request import HTTPXRequest
 import logging
 import os
 
@@ -13,16 +14,49 @@ from telegram.ext import (
 from main.database.connection import pool
 from main.repositories.transaction_repositories import TransactionRepositories
 from main.repositories.user_repositories import UserRepositories
-from main.robot.handlers.cancel_handler import cancel_handler
+from main.robot.handlers.admin_handlers.active_user import receive_activate_account, start_activate
+from main.robot.handlers.admin_handlers.deactive_user import receive_deactivate_account, start_deactivate
+from main.robot.handlers.admin_handlers.show_transaction import (
+    receive_transaction_id,
+    show_all_transactions,
+    show_recent_transactions,
+    start_search,
+)
+from main.robot.handlers.admin_handlers.show_users import show_users
+from main.robot.handlers.cancel_handler import cancel_handler, logout_handler
 from main.robot.handlers.error_handler import error_handler
 from main.robot.handlers.login_handler import receive_login_pin
 from main.robot.handlers.register_handler import receive_register_pin
 from main.robot.handlers.start_handler import start_handler
+from main.robot.handlers.unknown_handler import unknown_handler
 from main.robot.handlers.user_handlers.deposit import receive_deposit_amount, start_deposit
+from main.robot.handlers.user_handlers.payment import (
+    receive_payment_amount,
+    receive_payment_category,
+    start_payment,
+)
 from main.robot.handlers.user_handlers.show_balance import show_balance
+from main.robot.handlers.user_handlers.transaction_history import show_history
+from main.robot.handlers.user_handlers.transfer import (
+    receive_transfer_account,
+    receive_transfer_amount,
+    start_transfer,
+)
 from main.robot.handlers.user_handlers.withdraw import receive_withdraw_amount, start_withdraw
 from main.robot import messages
-from main.robot.states import DEPOSIT_AMOUNT, LOGIN_PIN, REGISTER_PIN, WITHDRAW_AMOUNT
+from main.robot.states import (
+    ADMIN_ACTIVATE,
+    ADMIN_DEACTIVATE,
+    ADMIN_TRANSACTION_ID,
+    DEPOSIT_AMOUNT,
+    LOGIN_PIN,
+    PAYMENT_AMOUNT,
+    PAYMENT_CATEGORY,
+    REGISTER_PIN,
+    TRANSFER_ACCOUNT,
+    TRANSFER_AMOUNT,
+    WITHDRAW_AMOUNT,
+)
 from main.service.transactionservice import TransactionService
 from main.service.usersevice import UserService
 
@@ -58,9 +92,17 @@ def build_application() -> Application:
     user_repository = UserRepositories(pool)
     transaction_repository = TransactionRepositories(pool)
 
+    request = HTTPXRequest(
+    connect_timeout=30,
+    read_timeout=30,
+    write_timeout=30,
+    pool_timeout=30,
+    )
+
     application = (
         Application.builder()
         .token(token)
+        .request(request)
         .post_init(post_init)
         .post_shutdown(post_shutdown)
         .build()
@@ -72,10 +114,11 @@ def build_application() -> Application:
         pool, user_repository, transaction_repository
     )
 
-    # ربات بانکی فقط در چت خصوصی کار می‌کند، نه در گروه
-    private = filters.ChatType.PRIVATE
+    # ربات بانکی فقط در چت خصوصی کار می‌کند، نه در گروه.
+    # UpdateType.MESSAGE یعنی پیام‌های «ویرایش‌شده» نادیده گرفته شوند (تا ویرایش مبلغ، عملیات را تکرار نکند)
+    private = filters.ChatType.PRIVATE & filters.UpdateType.MESSAGE
 
-    # گفتگوی ورود: /start شروع می‌کند و بعد منتظر PIN می‌ماند.
+    # گفتگوی ورود/ثبت‌نام: /start شروع می‌کند و بعد منتظر PIN می‌ماند.
     # fallbacks: اگر وسط گفتگو دوباره /start زده شد، از اول شروع می‌شود.
     auth_conversation = ConversationHandler(
         entry_points=[CommandHandler("start", start_handler, filters=private)],
@@ -91,42 +134,52 @@ def build_application() -> Application:
     )
     application.add_handler(auth_conversation)
 
-    # گفتگوی واریز. ورودی دوم (/deposit) برای تست است تا منتظر دکمه کیبورد نمانیم.
-    deposit_conversation = ConversationHandler(
-        entry_points=[
-            MessageHandler(private & filters.Regex(f"^{messages.BUTTON_DEPOSIT}$"), start_deposit),
-            CommandHandler("deposit", start_deposit, filters=private),
-        ],
-        states={
-            DEPOSIT_AMOUNT: [
-                MessageHandler(private & filters.TEXT & ~filters.COMMAND, receive_deposit_amount)
-            ],
-        },
-        fallbacks=[CommandHandler("cancel", cancel_handler, filters=private)],
-    )
-    application.add_handler(deposit_conversation)
+    # همه دکمه‌های منو در «یک» گفتگو هستند، تا زدن دکمه جدید وسط یک عملیات، آن را عوض کند
+    # (نه اینکه متن دکمه به‌جای مبلغ خوانده شود).
+    def button(text, callback):
+        return MessageHandler(private & filters.Text([text]), callback)
 
-    # گفتگوی برداشت (مثل واریز؛ /withdraw برای تست)
-    withdraw_conversation = ConversationHandler(
+    # پیام متنی‌ای که دستور یا دکمه منو نیست
+    typed = private & filters.TEXT & ~filters.COMMAND & ~filters.Text(messages.MENU_BUTTONS)
+
+    states = {
+        DEPOSIT_AMOUNT: receive_deposit_amount,
+        WITHDRAW_AMOUNT: receive_withdraw_amount,
+        TRANSFER_ACCOUNT: receive_transfer_account,
+        TRANSFER_AMOUNT: receive_transfer_amount,
+        PAYMENT_CATEGORY: receive_payment_category,
+        PAYMENT_AMOUNT: receive_payment_amount,
+        ADMIN_DEACTIVATE: receive_deactivate_account,
+        ADMIN_ACTIVATE: receive_activate_account,
+        ADMIN_TRANSACTION_ID: receive_transaction_id,
+    }
+    menu_conversation = ConversationHandler(
         entry_points=[
-            MessageHandler(private & filters.Regex(f"^{messages.BUTTON_WITHDRAW}$"), start_withdraw),
+            button(messages.BUTTON_BALANCE, show_balance),
+            button(messages.BUTTON_DEPOSIT, start_deposit),
+            button(messages.BUTTON_WITHDRAW, start_withdraw),
+            button(messages.BUTTON_TRANSFER, start_transfer),
+            button(messages.BUTTON_PAYMENT, start_payment),
+            button(messages.BUTTON_HISTORY, show_history),
+            button(messages.BUTTON_LOGOUT, logout_handler),
+            button(messages.BUTTON_USERS, show_users),
+            button(messages.BUTTON_ALL_TRANSACTIONS, show_all_transactions),
+            button(messages.BUTTON_RECENT_TRANSACTIONS, show_recent_transactions),
+            button(messages.BUTTON_SEARCH_TRANSACTION, start_search),
+            button(messages.BUTTON_ACTIVATE, start_activate),
+            button(messages.BUTTON_DEACTIVATE, start_deactivate),
+            CommandHandler("deposit", start_deposit, filters=private),
             CommandHandler("withdraw", start_withdraw, filters=private),
         ],
-        states={
-            WITHDRAW_AMOUNT: [
-                MessageHandler(private & filters.TEXT & ~filters.COMMAND, receive_withdraw_amount)
-            ],
-        },
+        states={state: [MessageHandler(typed, callback)] for state, callback in states.items()},
         fallbacks=[CommandHandler("cancel", cancel_handler, filters=private)],
+        allow_reentry=True,
     )
-    application.add_handler(withdraw_conversation)
+    application.add_handler(menu_conversation)
 
-    # دکمه‌های منوی کاربر: وقتی کاربر روی دکمه می‌زند، تلگرام متن دکمه را به‌صورت پیام می‌فرستد
-    application.add_handler(
-        MessageHandler(
-            private & filters.Regex(f"^{messages.BUTTON_BALANCE}$"), show_balance
-        )
-    )
+    # این دو باید آخر باشند: فقط وقتی اجرا می‌شوند که هیچ گفتگویی پیام را نگرفته باشد
+    application.add_handler(CommandHandler("cancel", cancel_handler, filters=private))
+    application.add_handler(MessageHandler(private & filters.TEXT, unknown_handler))
 
     application.add_error_handler(error_handler)
     return application

@@ -8,6 +8,8 @@ from telegram import Update
 from telegram.ext import ContextTypes
 
 from main.robot import messages
+from main.robot.keyboards.admin_menu import admin_menu
+from main.robot.keyboards.user_menu import user_menu
 
 SESSION_KEY = "user_id"
 
@@ -36,3 +38,8 @@ async def check_authentication(update: Update, context: ContextTypes.DEFAULT_TYP
         return False
 
     return True
+
+
+def current_menu(context: ContextTypes.DEFAULT_TYPE):
+    """کیبورد مناسب نقش کاربر واردشده."""
+    return admin_menu() if context.user_data.get("role") == "admin" else user_menu()
