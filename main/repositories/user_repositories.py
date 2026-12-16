@@ -1,79 +1,47 @@
 class UserRepositories(BaseRepositories):
     def __init__(self,pool):
-        super().__init__(pool)
+        super().__init__(pool,User,'users')
     
     async def get_user_by_telegram_id(self,telegram_id,conn=None):
-        row= await self.fetchone(
-            '''
-                SELECT * FROM users WHERE telegram_id= %s
-            ''',
-            (telegram_id,),
-            conn=conn
-        )
-        if row is None:
-            return None
-        return User(*row)
-    async def show_users(self):
-        return await self.fetchall(
-                  '''
-                    SELECT * FROM users
-                 '''  
-                )
-    async def update_user(self,new_pin,user_id):
-         return await self.commit(
-                 ''''
-                     UPDATE users
-                     SET pin=%s
-                     WHERE user_id=%s
-                 ''',
-                    (new_pin,user_id)
-                 )
-    async def update_balance(self, user_id, amount, conn=None):
-        return await self.commit(
-            '''
-                UPDATE users
-                SET balance = balance + %s
-                WHERE user_id = %s
-            ''',
-            (amount, user_id),
-            conn=conn
-        )
-    async def deactive_user(self,user_id):
-         return await self.commit(
-             '''
-                    UPDATE users
-                    SET is_active = False
-                    WHERE user_id = %s
-             ''',
-             (user_id,)
-         )
-    async def active_user(self,user_id):
-         return await self.commit(
-             '''
-                    UPDATE users
-                    SET is_active = True
-                    WHERE user_id = %s
-             ''',
-             (user_id,)
-         )
-    async def add_user(self,telegram_id,pin,account_number,balance):
-        return await self.commit(
-                    '''
-                     INSERT INTO users(telegram_id,pin,account_number,balance) VALUES(%s,%s,%s,%s)
-                    ''',
-                    (telegram_id,pin,account_number,balance) 
-                )
+        conditions={'telegram_id':telegram_id}
+        return  await self.get_by_attribute(conditions,conn)
     
-    async def get_user_by_id(self,user_id):
-            row= await self.fetchone( 
-                    "SELECT * FROM users WHERE user_id = %s",
-                    (user_id,)
-                )
-            if row is None:
-                return None
-            return User(*row)
+    async def get_users(self,conn=None):
+        return await self.get_table(conn)
+    
+    async def update_user(self,new_pin,user_id,conn=None):
+        new_pin={'pin':new_pin}
+        await self.update('user_id',user_id,new_pin,conn)
+    
+    async def update_balance(self, user_id, amount, conn=None):
+        balance=await self.get_user_balance_for_update(user_id,conn)
+        new_balance={'balance':balance+amount}
+        await self.update('user_id',user_id,new_balance,conn)
+        
+    async def deactive_user(self,user_id,conn=None):
+        is_active={'is_active':False}
+        await self.update('user_id',user_id,is_active,conn)
+        
+    async def active_user(self,user_id,conn=None):
+        is_active={'is_active':True}
+        await self.update('user_id',user_id,is_active,conn)
+        
+    async def add_user(self,data:dict,conn=None):
+        await self.insert(data,conn)
+    
+    async def get_user_by_id(self,user_id,conn=None):
+        conditions={'user_id':user_id}
+        return await self.get_by_attribute(conditions,conn)
+    
+    async def get_user_by_accountnumber(self, account_number, conn=None):
+        conditions={'account_number':account_number}
+        return  await self.get_by_attribute(conditions,conn)
+    
+    async def account_number_exists(self,account_number,conn=None):
+        return await self.attribute_exists('account_number',account_number,conn)
+    
     async def get_user_balance_for_update(self, user_id, conn=None):
-        return await self.fetchone(
+        result= await self.fetchone(
             '''
                 SELECT balance FROM users
                 WHERE user_id = %s
@@ -82,24 +50,17 @@ class UserRepositories(BaseRepositories):
             (user_id,),
             conn=conn
         )
-    async def get_user_balance(self, user_id):
-        return await self.fetchone(
+        return result[0]
+    async def get_user_balance(self, user_id,conn=None):
+        result= await self.fetchone(
             '''
                 SELECT balance FROM users
                 WHERE user_id = %s
             ''',
-            (user_id,)
-        )
-    async def get_user_by_accountnumber(self, account_number, conn=None):
-        return await self.fetchone(
-            '''
-                SELECT user_id, balance
-                FROM users
-                WHERE account_number = %s
-            ''',
-            (account_number,),
+            (user_id,),
             conn=conn
-         )
+        )
+        return result[0]
         
     # async def get_user_by_id(user_id):
     #     async with pool.connection() as conn:# یک کانکشن از پول میگیره و بعده برمیگردونه

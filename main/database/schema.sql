@@ -2,7 +2,7 @@ CREATE TYPE transaction_type_enum AS ENUM (
     'deposit',
     'withdraw',
     'transfer',
-	'payment'
+	'payment',
 );
 
 CREATE TYPE transaction_category_enum AS ENUM (
@@ -34,6 +34,18 @@ CREATE TABLE transactions(
 	created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE shared_expenses(
+	expense_id SERIAL PRIMARY KEY,
+	creator_id INT NOT NULL REFERENCES users(user_id),
+	total_amount NUMERIC(18,2) NOT NULL CHECK(total_amount>0),
+	created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
 
-
-
+CREATE TABLE expense_participants(
+	participant_id SERIAL PRIMARY KEY,
+	expense_id INT NOT NULL REFERENCES shared_expenses(expense_id) ON DELETE CASCADE ,
+	user_id INT NOT NULL REFERENCES users(user_id),
+	amount NUMERIC(18,2) NOT NULL CHECK(amount>0),
+	is_paid BOOLEAN NOT NULL DEFAULT False,
+	UNIQUE (expense_id,user_id)
+);
