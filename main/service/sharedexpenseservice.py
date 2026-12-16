@@ -1,10 +1,11 @@
 class ExpenseService(BaseService):
-    def __init__(self,pool, shared_expense_repository,expense_participant_repository,transaction_service):
+    def __init__(self,pool, shared_expense_repository,expense_participant_repository,transaction_service,user_repository):
         super().__init__(pool)
         self.expense_repository = shared_expense_repository
         self.expense_participant_repository = expense_participant_repository
         self.transaction_service = transaction_service
-
+        self.user_repository=user_repository
+        
     async def create_expense(self,creator_id,total_amount,users:list[dict]):
         if not any(user['user_id'] == creator_id for user in users):
             raise ValueError("Creator must be included in participants.")
@@ -92,12 +93,17 @@ class ExpenseService(BaseService):
                         raise ValueError("User is not a participant.")
                     await self.expense_participant_repository.update_expense_participant_by_amount(user_id, expense_id, amount,conn)
             await self.validate_expense(expense_id, conn)
-
-
 # {'add_user':[{12:3000},{13,14000}],"total_amount":20000,'remove_user':[2,3,0000]}
 
+    async def show_participants_expense(self,user_id,expense_id):
+            async with self.get_connection_and_transaction() as conn:
+                data = {'user_id':user_id,'expense_id': expense_id}
+                result = await self.expense_participant_repository.attribute_exists(data, conn)
+                if not result:
+                    raise ValueError("Expense not found.")
+                return await self.get_participants_by_expense_id(expense_id,conn)
 
-
-# get_expense	دریافت جزئیات یک هزینه
-# get_user_expenses	دریافت هزینه‌های یک کاربر
-# get_expense_participants	دریافت شرکت‌کنندگان یک هزینه
+#   و تعدادشون یک فرد بتونه دنگ هایی ک توش شرکت گرده رو ببینه
+#  یک فرد بدهیشو ببینه
+#  طلبشو ببینه
+#  بدهیشو گرداخت کنه

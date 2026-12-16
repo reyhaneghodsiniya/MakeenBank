@@ -12,24 +12,24 @@ class ExpenseParticipantsRepository(BaseRepositories):
     async def update_expense_participant_by_amount(self,user_id,expense_id,new_amount,conn=None):
         data={'user_id':user_id,'expense_id':expense_id}
         await self.update('amount',new_amount,data,conn)
-    # 
+    
     async def get_participants_by_expense_id(self,expense_id,conn=None):
         data={'expense_id':expense_id}
         result= await self.get_all_by_attribute(data,conn)
         users=[user.user_id for user in result]
         return users
-    # 
+    
     async def update_participant_paid_status(self,user_id,expense_id,conn=None):
         data={'user_id':user_id,'expense_id':expense_id}
         await self.update('is_paid',True,data,conn)
-        
+    
     async def get_paid_participants(self, creator_id, expense_id, conn=None):
         conditions = {'is_paid': True,'expense_id': expense_id}
         participants = await self.get_all_by_attribute(conditions, conn)
         return any(user.user_id != creator_id for user in participants)
         
         
-    # 
+
     async def get_total_user_debt(self,user_id,conn=None):
         result= await self.fetchone(
             '''
@@ -39,7 +39,7 @@ class ExpenseParticipantsRepository(BaseRepositories):
             conn=conn 
         )
         return result[0]
-    # 
+     
     async def get_user_debt_details(self,user_id,conn=None):
         return await self.fetchall( # لیستی از تاپل هاست موثع نمایش حواست باشه
             '''
@@ -53,7 +53,7 @@ class ExpenseParticipantsRepository(BaseRepositories):
             (user_id,False),
             conn=conn  
         )
-    # 
+    
     async def get_total_user_credit(self,user_id,conn=None):
         result=await self.fetchone(
             '''
@@ -66,7 +66,7 @@ class ExpenseParticipantsRepository(BaseRepositories):
             conn=conn  
         )
         return result[0]
-    # 
+    
     async def get_user_credit_details(self,user_id,conn=None):
             return await self.fetchall(# لیستی از تاپل هاست موثع نمایش حواست باش
             '''
