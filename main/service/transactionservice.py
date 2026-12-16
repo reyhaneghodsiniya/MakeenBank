@@ -8,7 +8,7 @@ VALID_PAYMENT_CATEGORIES = {
 class TransactionService(BaseServices):
 
     def __init__(self, pool, user_repository, transaction_repository):
-        self.pool = pool
+        super().__init__(pool)
         self.user_repository = user_repository 
         self.transaction_repository = transaction_repository
 
@@ -18,7 +18,7 @@ class TransactionService(BaseServices):
         
     async def _check_balance(self, user_id, amount, conn):
         balance = await self.user_repository.get_user_balance_for_update(user_id,conn=conn)
-        if amount > balance[0]:
+        if amount > balance:
             raise ValueError("Insufficient balance. Please enter a valid amount.")
         
     async def _change_balance(self, user_id, amount, transaction_type,transaction_category=None, conn=None):
@@ -27,26 +27,23 @@ class TransactionService(BaseServices):
         
     async def deposit(self, user_id, amount):
         self._validate_amount(amount)
-        async with self.pool.connection() as conn:
-            async with conn.transaction():
+        async with self.get_connection_and_transaction() as conn:
                 await self._change_balance(user_id, amount, "deposit", conn=conn)
                 
     async def withdraw(self, user_id, amount):
         self._validate_amount(amount)
-        async with self.pool.connection() as conn:
-            async with conn.transaction():
+        async with self.get_connection_and_transaction() as conn:
                 await self._check_balance(user_id, amount, conn)
                 await self._change_balance(user_id, amount, "withdraw", conn=conn)
                 
     async def transfer(self, user_id, account_number, amount):
         self._validate_amount(amount)
-        async with self.pool.connection() as conn:
-            async with conn.transaction():
+        async with self.get_connection_and_transaction() as conn:
                 await self._check_balance(user_id, amount, conn)
                 receiver = await self.user_repository.get_user_by_accountnumber(account_number,conn=conn)
                 if receiver is None:
                     raise ValueError("Receiver account not found.")
-                receiver_id = receiver[0]
+                receiver_id = receiver.user_id
                 if receiver_id == user_id:
                     raise ValueError("You cannot transfer money to your own account.")
                 await self._change_balance(user_id, amount, "transfer", conn=conn)
@@ -56,30 +53,22 @@ class TransactionService(BaseServices):
         self._validate_amount(amount)
         if transaction_category not in VALID_PAYMENT_CATEGORIES:
             raise ValueError("Invalid payment category.")
-        async with self.pool.connection() as conn:
-            async with conn.transaction():
+        async with self.get_connection_and_transaction() as conn:
                 await self._check_balance(user_id, amount, conn)
                 await self._change_balance(user_id,amount,"payment",transaction_category,conn)
+                
     async def search_transaction(self,admin_id,transaction_id):
-        admin = await self.user_repository.get_user_by_id(admin_id)
-        if admin.role != "admin":
-            raise PermissionError("Access denied.")
+        await self.check_admin(admin_id)
         return await self.transaction_repository.get_transaction_by_id(transaction_id)
 
     async def show_all_transactions(self,admin_id):
-        admin = await self.user_repository.get_user_by_id(admin_id)
-        if admin.role != "admin":
-            raise PermissionError("Access denied.")
+        await self.check_admin(admin_id)
         return await self.transaction_repository.get_all_transactions()
     
     async def show_recant_transactions(self,admin_id):
-        admin = await self.user_repository.get_user_by_id(admin_id)
-        if admin.role != "admin":
-            raise PermissionError("Access denied.")
+        await self.check_admin(admin_id)
         return await self.transaction_repository.get_recent_transactions()
     
     async def show_transaction_by_date_range(self,admin_id):
-        admin = await self.user_repository.get_user_by_id(admin_id)
-        if admin.role != "admin":
-            raise PermissionError("Access denied.")
+        await self.check_admin(admin_id)
         return await self.transaction_repository.get_transaction_by_date_range()

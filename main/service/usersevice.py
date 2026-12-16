@@ -2,7 +2,7 @@ import bcrypt
 import secrets
 class UserService(BaseServices):
     def __init__(self,pool,user_repository):
-        self.pool=pool
+        super().__init__(pool)
         self.user_repository=user_repository
 
     async def check_user_for_login(self, telegram_id,pin):
