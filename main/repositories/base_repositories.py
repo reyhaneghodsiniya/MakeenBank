@@ -67,7 +67,7 @@ class BaseRepositories:
         if not conditions:
             return await self.get_table(conn)
         values=tuple(conditions.values())
-        conditions='AND'.join(f'{condition}=%s'for condition in conditions)
+        conditions=' AND '.join(f'{condition}=%s'for condition in conditions)
         return await self.fetchone_model(
             f'''
                 SELECT * FROM {self.table} WHERE {conditions}
@@ -77,9 +77,9 @@ class BaseRepositories:
         )
     async def get_all_by_attribute(self,conditions:dict,conn=None):
         if not conditions:
-            return await self.get_table()
+            return await self.get_table(conn)
         values=tuple(conditions.values())
-        conditions='AND'.join(f'{condition}=%s'for condition in conditions)
+        conditions=' AND '.join(f'{condition}=%s'for condition in conditions)
         return await self.fetchall_model(
             f'''
                 SELECT * FROM {self.table} WHERE {conditions}
@@ -87,19 +87,16 @@ class BaseRepositories:
             values,
             conn=conn
         )
-    async def update(self, attribute, value, data,conn=None):
-        columns = ", ".join(f"{column} = %s" for column in data)
-        values =  (value,)+tuple(data.values())
+    async def update(self, where: dict, data: dict, conn=None):
+        """ستون‌های data را در ردیف‌هایی که با where مطابقت دارند تغییر می‌دهد."""
+        set_clause = ", ".join(f"{column} = %s" for column in data)
+        where_clause = " AND ".join(f"{column} = %s" for column in where)
+        values = tuple(data.values()) + tuple(where.values())
         return await self.commit(
-            f'''
-                UPDATE {self.table}
-                SET {attribute} = %s
-                WHERE  {columns}
-    
-            '''
-            , values,
-            conn=conn
-            )
+            f"UPDATE {self.table} SET {set_clause} WHERE {where_clause}",
+            values,
+            conn=conn,
+        )
     async def insert(self, data,conn=None):
         columns = ', '.join(data.keys())
         a = ', '.join(['%s'] * len(data))
@@ -112,19 +109,20 @@ class BaseRepositories:
              , values,
              conn=conn
              )
-    async def count(self,attribute,value):
+    async def count(self,attribute,value,conn=None):
         result=await self.fetchone(
             f'''
                   SELECT COUNT(*) FROM {self.table} WHERE {attribute}=%s
             ''',
-            (value,)
+            (value,),
+            conn=conn
         )
         return result[0]
     
     async def delete(self,data,conn=None):
-        columns = ", ".join(f"{column} = %s" for column in data)
+        columns = " AND ".join(f"{column} = %s" for column in data)
         values = tuple(data.values())
-        await self.commt(
+        await self.commit(
             f'''
                 DELETE FROM {self.table}
                 WHERE {columns}
@@ -136,7 +134,7 @@ class BaseRepositories:
     async def attribute_exists(self,attribute,value,conn=None):
         result= await self.fetchall(
             f'''
-                SELEC {attribute} FROM {self.table} WHERE {attribute}=%s FOR UPDATE
+                SELECT {attribute} FROM {self.table} WHERE {attribute}=%s FOR UPDATE
             ''',
             (value,),
             conn=conn

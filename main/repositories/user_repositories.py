@@ -1,3 +1,5 @@
+from main.models.user import User
+from main.repositories.base_repositories import BaseRepositories
 class UserRepositories(BaseRepositories):
     def __init__(self,pool):
         super().__init__(pool,User,'users')
@@ -11,20 +13,20 @@ class UserRepositories(BaseRepositories):
     
     async def update_user(self,new_pin,user_id,conn=None):
         new_pin={'pin':new_pin}
-        await self.update('user_id',user_id,new_pin,conn)
+        await self.update({'user_id',user_id},new_pin,conn)
     
     async def update_balance(self, user_id, amount, conn=None):
         balance=await self.get_user_balance_for_update(user_id,conn)
         new_balance={'balance':balance+amount}
-        await self.update('user_id',user_id,new_balance,conn)
+        await self.update({'user_id',user_id},new_balance,conn)
         
     async def deactive_user(self,user_id,conn=None):
         is_active={'is_active':False}
-        await self.update('user_id',user_id,is_active,conn)
+        await self.update({'user_id',user_id},is_active,conn)
         
     async def active_user(self,user_id,conn=None):
         is_active={'is_active':True}
-        await self.update('user_id',user_id,is_active,conn)
+        await self.update({'user_id',user_id},is_active,conn)
         
     async def add_user(self,data:dict,conn=None):
         await self.insert(data,conn)

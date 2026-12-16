@@ -1,7 +1,9 @@
+from main.models.expense_participants import ExpenseParticipants
+from main.repositories.base_repositories import BaseRepositories
 class ExpenseParticipantsRepository(BaseRepositories):
-    def __init__(pool):
+    def __init__(self,pool):
         super().__init__(pool,ExpenseParticipants,'expense_participants')
-        \
+
     async def add_expense_participant(self,data:dict,conn=None):
         await self.insert(data,conn)
         
@@ -11,7 +13,7 @@ class ExpenseParticipantsRepository(BaseRepositories):
         
     async def update_expense_participant_by_amount(self,user_id,expense_id,new_amount,conn=None):
         data={'user_id':user_id,'expense_id':expense_id}
-        await self.update('amount',new_amount,data,conn)
+        await self.update(data,{'amount':new_amount},conn)
         
     async def get_participants_by_expense_id(self,expense_id,conn=None):
         data={'expense_id':expense_id}
@@ -21,7 +23,7 @@ class ExpenseParticipantsRepository(BaseRepositories):
     
     async def update_participant_paid_status(self,user_id,expense_id,conn=None):
         data={'user_id':user_id,'expense_id':expense_id}
-        await self.update('is_paid',True,data,conn)
+        await self.update(data,{'is_paid':True},conn)
     
     async def get_total_user_debt(self,user_id,conn=None):
         result= await self.fetchone(
@@ -50,7 +52,7 @@ class ExpenseParticipantsRepository(BaseRepositories):
     async def get_total_user_credit(self,user_id,conn=None):
         result=await self.fetchone(
             '''
-                SELECT COALESCE(SUM(ep.amount), 0) FROM expense_pasticipants AS ep
+                SELECT COALESCE(SUM(ep.amount), 0) FROM expense_participants AS ep
                 JOIN shared_expenses AS se on ep.expense_id=se.expense_id
                 WHERE se.creator_id=%s AND ep.is_paid=%s
                 

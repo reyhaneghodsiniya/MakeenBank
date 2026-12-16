@@ -1,6 +1,8 @@
+from main.repositories.base_repositories import BaseRepositories
+from main.models.transaction import Transaction
 class TransactionRepositories(BaseRepositories):
     def __init__(self,pool):
-        super().__init__(pool,Transactions,'transactions')
+        super().__init__(pool,Transaction,'transactions')
         
     async def add_transaction (self,data:dict,conn=None):
         await self.insert(data,conn)
@@ -25,12 +27,27 @@ class TransactionRepositories(BaseRepositories):
         return await self.get_all_by_attribute(conditions,conn)
     
     async def get_transaction_by_date_range(self,start_date,end_date,conn=None):
-        conditions={'start_date':start_date ,'end_date':end_date}
-        return await self.get_all_by_attribute(conditions,conn)
+        # end_date خودش هم داخل بازه حساب می‌شود
+        return await self.fetchall_model(
+            """
+                SELECT * FROM transactions
+                WHERE created_at >= %s::date AND created_at < %s::date + 1
+                ORDER BY created_at DESC
+            """,
+            (start_date,end_date),
+            conn=conn
+        )
     
     async def get_user_transaction_by_date_range(self,user_id,start_date,end_date,conn=None):
-        conditions={'user_id':user_id,'start_date':start_date ,'end_date':end_date}
-        return await self.get_all_by_attribute(conditions,conn)
+        return await self.fetchall_model(
+            """
+                SELECT * FROM transactions
+                WHERE user_id = %s AND created_at >= %s::date AND created_at < %s::date + 1
+                ORDER BY created_at DESC
+            """,
+            (user_id,start_date,end_date),
+            conn=conn
+        )
     
     async def get_user_transaction_count(self,user_id):
         return await self.count('user_id',user_id)
@@ -47,7 +64,7 @@ class TransactionRepositories(BaseRepositories):
     async def recent_transactions(self):
         return await self.fetchall_model(
             '''
-                SELECT * FROM transaction WHERE created_at>= NOW()-INTERVAL '1 month'
+                SELECT * FROM transactions WHERE created_at>= NOW()-INTERVAL '1 month'
                 ORDER BY created_at DESC
             '''
             
