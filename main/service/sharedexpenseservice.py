@@ -57,11 +57,22 @@ class ExpenseService(BaseService):
             participant = await self.get_participants_by_expense_id(expense_id, conn)
             
             if 'total_amount' in update:
-                await self.expense_repository.edit_total_amount(update['total_amount'], expense_id, conn )
-                
+                expense = await self.expense_repository.get_expense_by_id(expense_id, conn)
+                old_amount = expense.total_amount
+                new_amount = update['total_amount']
+                difference = new_amount - old_amount
+                if difference > 0:
+                    await self.transaction_service.withdraw(creator_id, difference, conn)
+                elif difference < 0:
+                    await self.transaction_service.deposit(creator_id, abs(difference), conn)
+                await self.expense_repository.edit_total_amount(new_amount, expense_id, conn)
+            
             if 'add_user' in update:
                 for user in update['add_user']:
                     user_id, amount = next(iter(user.items()))
+                    result = await self.user_repository.user_exists(user_id,conn)
+                    if not result:
+                        raise ValueError("User does not exist in the bank.")
                     if user_id in participant:
                         raise ValueError("User is already a participant.")
                     new_user = {'user_id': user_id,'amount': amount,'expense_id': expense_id}

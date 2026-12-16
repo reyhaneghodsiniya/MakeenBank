@@ -40,6 +40,10 @@ class UserRepositories(BaseRepositories):
     async def account_number_exists(self,account_number,conn=None):
         return await self.attribute_exists('account_number',account_number,conn)
     
+    async def user_exists(self, user_id, conn=None):
+        conditions = {'user_id': user_id}
+        return await self.attribute_exists(conditions, conn)
+    
     async def get_user_balance_for_update(self, user_id, conn=None):
         result= await self.fetchone(
             '''
