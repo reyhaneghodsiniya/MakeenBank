@@ -23,9 +23,61 @@ INSUFFICIENT_BALANCE = "موجودی کافی نیست. موجودی شما: {ba
 WITHDRAW_SUCCESS = "برداشت انجام شد ✅\nموجودی جدید: {balance}"
 CANCELLED = "عملیات لغو شد."
 
-# متن دکمه‌ها؛ باید دقیقاً با متن دکمه‌های keyboards/user_menu.py یکی باشد
+ASK_TRANSFER_ACCOUNT = "شماره حساب مقصد را وارد کنید.\nبرای لغو /cancel را بزنید."
+RECEIVER_NOT_FOUND = "حساب مقصد پیدا نشد یا غیرفعال است. دوباره وارد کنید یا /cancel را بزنید."
+SELF_TRANSFER = "انتقال به حساب خودتان ممکن نیست. شماره حساب دیگری وارد کنید یا /cancel را بزنید."
+ASK_TRANSFER_AMOUNT = "مبلغ انتقال را وارد کنید.\nبرای لغو /cancel را بزنید."
+TRANSFER_SUCCESS = "انتقال انجام شد ✅\nموجودی جدید: {balance}"
+
+ASK_PAYMENT_CATEGORY = "نوع پرداخت را انتخاب کنید. برای لغو /cancel را بزنید."
+INVALID_CATEGORY = "لطفاً یکی از گزینه‌های کیبورد را انتخاب کنید یا /cancel را بزنید."
+ASK_PAYMENT_AMOUNT = "مبلغ پرداخت را وارد کنید.\nبرای لغو /cancel را بزنید."
+PAYMENT_SUCCESS = "پرداخت انجام شد ✅\nموجودی جدید: {balance}"
+
+HISTORY_TITLE = "تراکنش‌های یک ماه اخیر (حداکثر ۲۰ مورد):"
+NO_TRANSACTIONS = "تراکنشی ثبت نشده است."
+LOGGED_OUT = "از حساب خود خارج شدید. برای ورود دوباره /start را بزنید."
+USE_MENU = "متوجه نشدم. از دکمه‌های منو استفاده کنید یا /start را بزنید."
+
+ACCESS_DENIED = "شما دسترسی ادمین ندارید."
+ASK_DEACTIVATE = "شماره حساب کاربری را که باید غیرفعال شود وارد کنید. /cancel برای لغو."
+ASK_ACTIVATE = "شماره حساب کاربری را که باید فعال شود وارد کنید. /cancel برای لغو."
+USER_NOT_FOUND = "کاربری با این شماره حساب پیدا نشد. دوباره وارد کنید یا /cancel را بزنید."
+CANNOT_DEACTIVATE_SELF = "نمی‌توانید حساب خودتان را غیرفعال کنید."
+USER_DEACTIVATED = "حساب غیرفعال شد ✅"
+USER_ACTIVATED = "حساب فعال شد ✅"
+ASK_TRANSACTION_ID = "شماره تراکنش را وارد کنید. /cancel برای لغو."
+TRANSACTION_NOT_FOUND = "تراکنشی با این شماره پیدا نشد. دوباره وارد کنید یا /cancel را بزنید."
+
+# نام فارسی نوع تراکنش و دسته پرداخت (کلیدها همان مقادیر enum دیتابیس‌اند)
+TRANSACTION_TYPES = {"deposit": "واریز", "withdraw": "برداشت", "transfer": "انتقال", "payment": "پرداخت"}
+PAYMENT_CATEGORIES = {
+    "mobile_charge": "شارژ موبایل",
+    "bill_payment": "پرداخت قبض",
+    "internet_package": "بسته اینترنت",
+    "gift_card": "کارت هدیه",
+    "other": "سایر",
+}
+
+# متن دکمه‌ها؛ فایل‌های keyboards از همین‌جا می‌خوانند
 BUTTON_BALANCE = "مشاهده موجودی"
-BUTTON_DEPOSIT = "واریز وجه"  # فعلاً در منو نیست؛ هم‌تیمی کیبورد باید اضافه کند
-BUTTON_WITHDRAW = "برداشت وجه"  # فعلاً در منو نیست؛ هم‌تیمی کیبورد باید اضافه کند
+BUTTON_DEPOSIT = "واریز وجه"
+BUTTON_WITHDRAW = "برداشت وجه"
+BUTTON_TRANSFER = "انتقال وجه"
+BUTTON_PAYMENT = "پرداخت"
+BUTTON_HISTORY = "تاریخچه تراکنش‌ها"
+BUTTON_LOGOUT = "خروج از حساب"
+BUTTON_USERS = "لیست کاربران"
+BUTTON_ALL_TRANSACTIONS = "همه تراکنش‌ها"
+BUTTON_RECENT_TRANSACTIONS = "تراکنش‌های اخیر"
+BUTTON_SEARCH_TRANSACTION = "جستجوی تراکنش"
+BUTTON_ACTIVATE = "فعال‌سازی کاربر"
+BUTTON_DEACTIVATE = "غیرفعال‌سازی کاربر"
+
+MENU_BUTTONS = [
+    BUTTON_BALANCE, BUTTON_DEPOSIT, BUTTON_WITHDRAW, BUTTON_TRANSFER, BUTTON_PAYMENT,
+    BUTTON_HISTORY, BUTTON_LOGOUT, BUTTON_USERS, BUTTON_ALL_TRANSACTIONS,
+    BUTTON_RECENT_TRANSACTIONS, BUTTON_SEARCH_TRANSACTION, BUTTON_ACTIVATE, BUTTON_DEACTIVATE,
+]
 
 GENERIC_ERROR = "خطایی رخ داد. لطفاً دوباره تلاش کنید."
