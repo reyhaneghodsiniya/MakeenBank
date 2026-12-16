@@ -132,3 +132,15 @@ class BaseRepositories:
             values,
             conn=conn
         )
+        
+    async def attribute_exists(self,attribute,value,conn=None):
+        result= await self.fetchall(
+            f'''
+                SELEC {attribute} FROM {self.table} WHERE {attribute}=%s FOR UPDATE
+            ''',
+            (value,),
+            conn=conn
+        )
+        if result:
+            return True
+        return False
