@@ -22,6 +22,13 @@ class ExpenseParticipantsRepository(BaseRepositories):
     async def update_participant_paid_status(self,user_id,expense_id,conn=None):
         data={'user_id':user_id,'expense_id':expense_id}
         await self.update('is_paid',True,data,conn)
+        
+    async def get_paid_participants(self, creator_id, expense_id, conn=None):
+        conditions = {'is_paid': True,'expense_id': expense_id}
+        participants = await self.get_all_by_attribute(conditions, conn)
+        return any(user.user_id != creator_id for user in participants)
+        
+        
     # 
     async def get_total_user_debt(self,user_id,conn=None):
         result= await self.fetchone(

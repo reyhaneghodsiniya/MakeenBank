@@ -34,20 +34,56 @@ class ExpenseService(BaseService):
 
             await self.expense_repository.delete_shared_expense(data,conn=conn)
     
-    async def updat_expense(self,expense_id,update:dict):
+    async def validate_expense(self,expense_id, conn=None):
+        expense=await self.expense_repository.get_expense_by_id(expense_id,conn)
+        participants= await  self.expense_participant_repository.get_participants_by_expense_id(expense_id,conn)
+        total_shares = sum(user.amount for user in participants)
+        if total_shares != expense.total_amount:
+            raise ValueError("Invalid expense shares.")
+        
+    async def update_expense(self,creator_id, expense_id, update: dict):
         async with self.get_connection_and_transaction() as conn:
+            
+            data = {'creator_id': creator_id,'expense_id': expense_id}
+            result = await self.expense_repository.attribute_exists(data, conn=conn) # for update 
+            if not result:
+                raise ValueError("Expense not found or creator is not authorized.")
+            
+            paid_users = await self.expense_participant_repository.get_paid_participants(creator_id,expense_id, conn)
+            if paid_users:
+                raise ValueError("Cannot update expense after participants have paid.")
+            
+            
+            participant = await self.get_participants_by_expense_id(expense_id, conn)
+            
             if 'total_amount' in update:
-                await self.expense_repository.edit_total_amount(update['total_amount'],expense_id,conn)
+                await self.expense_repository.edit_total_amount(update['total_amount'], expense_id, conn )
+                
             if 'add_user' in update:
                 for user in update['add_user']:
-                    
+                    user_id, amount = next(iter(user.items()))
+                    if user_id in participant:
+                        raise ValueError("User is already a participant.")
+                    new_user = {'user_id': user_id,'amount': amount,'expense_id': expense_id}
+                    await self.expense_participant_repository.add_expense_participant( new_user, conn)
             if 'remove_user' in update:
-                pass
-            if 'update_users' in update:
-                pass
-            if 'rest_of_userd' in update:
+                for user_id in update['remove_user']:
+                    if user_id not in participant:
+                        raise ValueError("User is not a participant.")
+                    await self.expense_participant_repository.remove_expense_participant(user_id, expense_id, conn)
             
-# {'add_user':[{12:3000},{13,14000}],"total_amount":20000,....}
+            participant = await self.get_participants_by_expense_id(expense_id, conn)
+            
+            if 'update_users' in update:
+                for user in update['update_users']:
+                    user_id, amount = next(iter(user.items()))
+                    if user_id not in participant:
+                        raise ValueError("User is not a participant.")
+                    await self.expense_participant_repository.update_expense_participant_by_amount(user_id, expense_id, amount,conn)
+            await self.validate_expense(expense_id, conn)
+
+
+# {'add_user':[{12:3000},{13,14000}],"total_amount":20000,'remove_user':[2,3,0000]}
 
 
 
