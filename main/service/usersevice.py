@@ -25,7 +25,8 @@ class UserService(BaseServices):
                 account_number=''.join(secrets.choice('0123456789') for _ in range(16))
                 if not await self.user_repository.account_number_exists(account_number,conn):
                     break
-            await self.user_repository.add_user(telegram_id,hashed_pin,account_number,balance,conn)
+            data={'telegram_id':telegram_id,'pin':hashed_pin,'account_number':account_number,'balance':balance}
+            return await self.user_repository.add_user(data,conn)
             
     async def show_balance(self, user_id):
         balance=await self.user_repository.get_user_balance(user_id)

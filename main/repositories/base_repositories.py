@@ -100,18 +100,20 @@ class BaseRepositories:
             , values,
             conn=conn
             )
-    async def insert(self, data,conn=None):
+    async def insert(self, data,attribute,conn=None):
         columns = ', '.join(data.keys())
         a = ', '.join(['%s'] * len(data))
         values = tuple(data.values())
-        await self.commit(
+        result=await self.fetchone(
              f'''
                 INSERT INTO {self.table} ({columns})
                 VALUES ({a})
+                RETURNIND {attribute}
              '''
              , values,
              conn=conn
              )
+        return result[0]
     async def count(self,attribute,value):
         result=await self.fetchone(
             f'''

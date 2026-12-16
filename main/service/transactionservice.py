@@ -23,16 +23,20 @@ class TransactionService(BaseServices):
         
     async def _change_balance(self, user_id, amount, transaction_type,transaction_category=None, conn=None):
         await self.user_repository.update_balance(user_id,amount if transaction_type == "deposit" else -amount,conn=conn)
-        await self.transaction_repository.add_transaction(user_id,transaction_type,transaction_category,amount,conn=conn)
+        return await self.transaction_repository.add_transaction(user_id,transaction_type,transaction_category,amount,conn=conn)
         
     async def deposit(self, user_id, amount):
         self._validate_amount(amount)
         async with self.get_connection_and_transaction() as conn:
                 await self._change_balance(user_id, amount, "deposit", conn=conn)
                 
-    async def withdraw(self, user_id, amount):
+    async def withdraw(self, user_id, amount, conn=None):
         self._validate_amount(amount)
-        async with self.get_connection_and_transaction() as conn:
+        if conn is not None:
+            await self._check_balance(user_id, amount, conn)
+            await self._change_balance(user_id, amount, "withdraw", conn=conn)
+        else:
+            async with self.get_connection_and_transaction() as conn:
                 await self._check_balance(user_id, amount, conn)
                 await self._change_balance(user_id, amount, "withdraw", conn=conn)
                 
