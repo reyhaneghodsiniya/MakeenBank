@@ -125,8 +125,21 @@ class ExpenseService(BaseService):
                 raise ValueError("This expense has already been paid.")
             expense=await self.expense_repository.get_expense_by_id(expense_id,conn)
             creator= await self.user_repository.get_user_by_id(expense.creator_id)
-            await self.transaction_service.transfer(user_id,creator.account_number,user.amount,conn)
+            await self.transaction_service.transfer(user_id,creator.account_number,user.amount,conn)###############
             await self.expense_participant_repository.update_participant_paid_status(user_id, expense_id,conn)
 
-# یک فرد بدهیشو ببینه
-#  طلبشو ببینه
+    async def show_user_debt(self,user_id):
+        async with self.get_connection_and_transaction() as conn:
+            await conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
+            total_debt= await self.expense_participant_repository.get_user_debt(user_id,conn)
+            details= await self.expense_participant_repository.get_user_debt_details(user_id,conn)
+            result = f'{total_debt}\n'+'\n'.join(f'{user_id}:{amount}' for user_id, amount in details)
+            return result
+
+    async def show_user_credit(self,user_id):
+        async with self.get_connection_and_transaction() as conn:
+            await conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
+            total_debt= await self.expense_participant_repository.get_user_credit(user_id,conn)
+            details= await self.expense_participant_repository.get_user_credit_details(user_id,conn)
+            result = f'{total_debt}\n'+'\n'.join(f'{user_id}:{amount}' for user_id, amount in details)
+            return result
