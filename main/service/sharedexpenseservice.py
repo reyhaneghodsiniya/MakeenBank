@@ -102,8 +102,17 @@ class ExpenseService(BaseService):
                 if not result:
                     raise ValueError("Expense not found.")
                 return await self.get_participants_by_expense_id(expense_id,conn)
+    
+    async def show_user_expense_id(self,user_id,conn=None):
+        results=await self.expense_participant_repository.get_expense_by_user_id(user_id,conn)
+        expenses=[]
+        for result in results:
+            expense=await self.show_expense_by_id(result.expense_id,conn)
+            expenses.appand(expense)
+        return expenses
+    async def show_expense_by_id(self,expense_id,conn=None):
+        await self.expense_repository.get_expence_by_id(expense_id,conn) # اینستنس میده 
 
-#   و تعدادشون یک فرد بتونه دنگ هایی ک توش شرکت گرده رو ببینه
 #  یک فرد بدهیشو ببینه
 #  طلبشو ببینه
 #  بدهیشو گرداخت کنه
