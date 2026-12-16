@@ -103,16 +103,30 @@ class ExpenseService(BaseService):
                     raise ValueError("Expense not found.")
                 return await self.get_participants_by_expense_id(expense_id,conn)
     
-    async def show_user_expense_id(self,user_id,conn=None):
-        results=await self.expense_participant_repository.get_expense_by_user_id(user_id,conn)
+    async def show_user_expense_id(self,user_id,conn):
+        results=await self.expense_participant_repository.get_expense_by_user_id(user_id)
         expenses=[]
         for result in results:
-            expense=await self.show_expense_by_id(result.expense_id,conn)
+            expense=await self.show_expense_by_id(result.expense_id)
             expenses.appand(expense)
         return expenses
-    async def show_expense_by_id(self,expense_id,conn=None):
+    
+    async def show_expense_by_id(self,expense_id):
         await self.expense_repository.get_expence_by_id(expense_id,conn) # اینستنس میده 
 
-#  یک فرد بدهیشو ببینه
+    async def participant_paid(self,expense_id,user_id):
+        async with self.get_connection_and_transaction() as conn :
+            data = {'user_id':user_id,'expense_id': expense_id}
+            result = await self.expense_participant_repository.attribute_exists(data, conn) # for update
+            if not result:
+                raise ValueError("Expense not found.")
+            user=await self.expense_participant_repository.get_user_expense_by_id(user_id,expense_id,conn)
+            if user.is_paid:
+                raise ValueError("This expense has already been paid.")
+            expense=await self.expense_repository.get_expense_by_id(expense_id,conn)
+            creator= await self.user_repository.get_user_by_id(expense.creator_id)
+            await self.transaction_service.transfer(user_id,creator.account_number,user.amount,conn)
+            await self.expense_participant_repository.update_participant_paid_status(user_id, expense_id,conn)
+
+# یک فرد بدهیشو ببینه
 #  طلبشو ببینه
-#  بدهیشو گرداخت کنه

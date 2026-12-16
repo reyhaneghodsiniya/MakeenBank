@@ -32,7 +32,9 @@ class ExpenseParticipantsRepository(BaseRepositories):
         data={'user_id':user_id}
         return await self.get_all_by_attribute(data,conn)
 
-    
+    async def get_user_expense_by_id(self,user_id,expense_id,conn=None):
+        conditions={'user_id':user_id,'expence_id':expense_id}
+        return await self.get_by_attribute(conditions,conn)
     async def get_total_user_debt(self,user_id,conn=None):
         result= await self.fetchone(
             '''

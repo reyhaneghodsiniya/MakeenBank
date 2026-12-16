@@ -14,9 +14,6 @@ class SharedExpensesRepository(BaseRepositories):
     async def count_user_shared_expence(self,user_id,conn=None):
         return await self.count('user_id',user_id,conn)
     
-    async def get_user_expense_by_id(self,user_id,expence_id,conn=None):
-        conditions={'user_id':user_id,'expence_id':expence_id}
-        return await self.get_by_attribute(conditions,conn)
     
     async def get_expense_by_id(self,expence_id,conn=None):
         conditions={'expence_id':expence_id}
