@@ -6,8 +6,7 @@ from telegram import Update
 from telegram.ext import ContextTypes, ConversationHandler
 
 from main.robot import messages
-from main.robot.handlers.auth import SESSION_KEY
-from main.robot.keyboards.user_menu import user_menu
+from main.robot.handlers.auth import SESSION_KEY, current_menu
 from main.robot.states import LOGIN_PIN
 
 logger = logging.getLogger(__name__)
@@ -50,10 +49,6 @@ async def receive_login_pin(update: Update, context: ContextTypes.DEFAULT_TYPE):
     context.user_data[SESSION_KEY] = user.user_id
     context.user_data["role"] = user.role
 
-    # منوی ادمین هنوز نوشته نشده؛ فعلاً فقط کاربر عادی منو می‌گیرد
-    if user.role == "admin":
-        await update.effective_chat.send_message(messages.LOGIN_SUCCESS)
-    else:
-        await update.effective_chat.send_message(messages.LOGIN_SUCCESS, reply_markup=user_menu())
+    await update.effective_chat.send_message(messages.LOGIN_SUCCESS, reply_markup=current_menu(context))
 
     return ConversationHandler.END
