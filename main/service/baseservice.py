@@ -10,13 +10,13 @@ class BaseServices:
             async with connection.transaction():
                 yield connection
     
-    async def check_admin(self, user_id):
-        admin = await self.user_repository.get_user_by_id(user_id)
+    async def check_admin(self, user_id,conn=None):
+        admin = await self.user_repository.get_user_by_id(user_id,conn)
 
         if admin is None or admin.role != "admin" or not admin.is_active:
             raise PermissionError("Access denied.")
         
-    async def attribute_exists(self,attribute_id , repository):
-        attribute= await repository.get_user_by_id(attribute_id)
+    async def attribute_exists(self,attribute_id , repository,conn=None):
+        attribute= await repository.get_user_by_id(attribute_id,conn)
         if attribute is None:
             raise ValueError(" not found ")

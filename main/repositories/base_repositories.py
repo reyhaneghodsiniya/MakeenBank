@@ -93,7 +93,7 @@ class BaseRepositories:
         return await self.commit(
             f'''
                 UPDATE {self.table}
-                SET {attribute} = %s #
+                SET {attribute} = %s
                 WHERE  {columns}
 
             '''
@@ -101,20 +101,25 @@ class BaseRepositories:
             conn=conn
             )
         
-    async def insert(self, data,attribute,conn=None):
+    async def insert(self, data, attribute=None, conn=None):
         columns = ', '.join(data.keys())
         a = ', '.join(['%s'] * len(data))
         values = tuple(data.values())
-        result=await self.fetchone(
-             f'''
-                INSERT INTO {self.table} ({columns})
-                VALUES ({a})
-                RETURNIND {attribute}
-             '''
-             , values,
-             conn=conn
-             )
-        return result[0]
+
+        query = f'''
+            INSERT INTO {self.table} ({columns})
+            VALUES ({a})
+        '''
+
+        if attribute:
+            query += f' RETURNING {attribute}'
+
+        if attribute:
+            result = await self.fetchone(query, values, conn=conn)
+            return result[0]
+
+        await self.commit(query, values, conn=conn)
+        
     async def count(self,attribute,value,conn=None):
         result=await self.fetchone(
             f'''

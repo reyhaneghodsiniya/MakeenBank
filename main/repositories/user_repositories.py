@@ -18,15 +18,15 @@ class UserRepositories(BaseRepositories):
     async def update_balance(self, user_id, amount, conn=None):
         balance=await self.get_user_balance_for_update(user_id,conn)
         new_balance={'balance':balance+amount}
-        await self.update({'user_id':user_id},new_balance,conn)
+        await self.update('user_id'وuser_id,new_balance,conn)
         
     async def deactive_user(self,user_id,conn=None):
         is_active={'is_active':False}
-        await self.update({'user_id':user_id},is_active,conn)
+        await self.update('user_id',user_id,is_active,conn)
         
     async def active_user(self,user_id,conn=None):
         is_active={'is_active':True}
-        await self.update({'user_id':user_id},is_active,conn)
+        await self.update('user_id',user_id,is_active,conn)
         
     async def add_user(self, data: dict,conn=None):
         return await self.insert(data,'user_id', conn)
@@ -39,8 +39,8 @@ class UserRepositories(BaseRepositories):
         conditions={'account_number':account_number}
         return  await self.get_by_attribute(conditions,conn)
     
-    async def account_number_exists(self,account_number,conn=None):
-        return await self.attribute_exists('account_number',account_number,conn)
+    async def account_number_exists(self, account_number, conn=None):
+        return await self.attribute_exists({'account_number': account_number},conn)
     
     async def user_exists(self, user_id, conn=None):
         conditions = {'user_id': user_id}
@@ -56,6 +56,8 @@ class UserRepositories(BaseRepositories):
             (user_id,),
             conn=conn
         )
+        if result==None:
+            return None
         return result[0]
     async def get_user_balance(self, user_id,conn=None):
         result= await self.fetchone(
@@ -66,6 +68,8 @@ class UserRepositories(BaseRepositories):
             (user_id,),
             conn=conn
         )
+        if result==None:
+            return None
         return result[0]
         
     # async def get_user_by_id(user_id):
