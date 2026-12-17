@@ -5,7 +5,7 @@ class TransactionRepositories(BaseRepositories):
         super().__init__(pool,Transaction,'transactions')
         
     async def add_transaction (self,data:dict,conn=None):
-        await self.insert(data,conn)
+        return await self.insert(data,'transaction',conn)
         
     async def get_transacton_by_id(self,transaction_id,conn=None):
         conditions={'transaction_id':transaction_id}

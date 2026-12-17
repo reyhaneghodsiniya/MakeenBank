@@ -48,16 +48,24 @@ class TransactionService(BaseServices):
             conn=conn,
         )
         
-    async def deposit(self, user_id, amount):
+    async def deposit(self, user_id, amount, conn=None):
         self._validate_amount(amount)
-        async with self.get_connection_and_transaction() as conn:
-                await self._change_balance(user_id, amount, "deposit", conn=conn)
+
+        if conn is not None:
+            await self._change_balance(user_id, amount, "deposit", conn)
+        else:
+            async with self.get_connection_and_transaction() as conn:
+                await self._change_balance(user_id, amount, "deposit", conn)
                 
-    async def withdraw(self, user_id, amount):
+    async def withdraw(self, user_id, amount, conn=None):
         self._validate_amount(amount)
-        async with self.get_connection_and_transaction() as conn:
+        if conn is not None:
+            await self._check_balance(user_id, amount, conn)
+            await self._change_balance(user_id, amount, "withdraw",conn)
+        else:
+            async with self.get_connection_and_transaction() as conn:
                 await self._check_balance(user_id, amount, conn)
-                await self._change_balance(user_id, amount, "withdraw", conn=conn)
+                await self._change_balance(user_id, amount, "withdraw", conn)
                 
     async def find_receiver(self, user_id, account_number, conn=None):
         receiver = await self.user_repository.get_user_by_accountnumber(account_number, conn=conn)
@@ -66,6 +74,7 @@ class TransactionService(BaseServices):
         if receiver.user_id == user_id:
             raise SelfTransferError("You cannot transfer money to your own account.")
         return receiver
+<<<<<<< HEAD
 
     async def transfer(self, user_id, account_number, amount):
         self._validate_amount(amount)
@@ -78,6 +87,22 @@ class TransactionService(BaseServices):
                 await self._change_balance(user_id, amount, "transfer", conn=conn)
                 await self._change_balance(receiver.user_id, amount, "deposit", conn=conn)
 
+=======
+             
+    async def transfer(self, user_id, account_number, amount, conn=None):
+        self._validate_amount(amount)
+        receiver = await self.find_receiver(user_id,account_number,conn)
+        receiver_id=receiver.user_id
+        if conn is not None:
+            await self.withdraw(user_id, amount, conn=conn)
+            await self.deposit(receiver_id, amount, conn=conn)
+        else:
+            async with self.get_connection_and_transaction() as conn:
+                await self.withdraw(user_id, amount, conn=conn)
+                await self.deposit(receiver_id, amount, conn=conn)
+    
+                
+>>>>>>> origin/master
     async def payment(self, user_id, amount, transaction_category):
         self._validate_amount(amount)
         if transaction_category not in VALID_PAYMENT_CATEGORIES:

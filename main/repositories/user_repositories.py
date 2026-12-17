@@ -28,8 +28,8 @@ class UserRepositories(BaseRepositories):
         is_active={'is_active':True}
         await self.update({'user_id':user_id},is_active,conn)
         
-    async def add_user(self,data:dict,conn=None):
-        await self.insert(data,conn)
+    async def add_user(self, data: dict,conn=None):
+        return await self.insert(data,'user_id', conn)
     
     async def get_user_by_id(self,user_id,conn=None):
         conditions={'user_id':user_id}
@@ -41,6 +41,10 @@ class UserRepositories(BaseRepositories):
     
     async def account_number_exists(self,account_number,conn=None):
         return await self.attribute_exists('account_number',account_number,conn)
+    
+    async def user_exists(self, user_id, conn=None):
+        conditions = {'user_id': user_id}
+        return await self.attribute_exists(conditions, conn)
     
     async def get_user_balance_for_update(self, user_id, conn=None):
         result= await self.fetchone(

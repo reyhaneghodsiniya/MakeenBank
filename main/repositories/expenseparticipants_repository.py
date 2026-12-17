@@ -13,8 +13,13 @@ class ExpenseParticipantsRepository(BaseRepositories):
         
     async def update_expense_participant_by_amount(self,user_id,expense_id,new_amount,conn=None):
         data={'user_id':user_id,'expense_id':expense_id}
+<<<<<<< HEAD
         await self.update(data,{'amount':new_amount},conn)
         
+=======
+        await self.update('amount',new_amount,data,conn)
+    
+>>>>>>> origin/master
     async def get_participants_by_expense_id(self,expense_id,conn=None):
         data={'expense_id':expense_id}
         result= await self.get_all_by_attribute(data,conn)
@@ -25,6 +30,18 @@ class ExpenseParticipantsRepository(BaseRepositories):
         data={'user_id':user_id,'expense_id':expense_id}
         await self.update(data,{'is_paid':True},conn)
     
+    async def get_paid_participants(self, creator_id, expense_id, conn=None):
+        conditions = {'is_paid': True,'expense_id': expense_id}
+        participants = await self.get_all_by_attribute(conditions, conn)
+        return any(user.user_id != creator_id for user in participants)
+    
+    async def get_expense_by_user_id(self,user_id,conn=None):
+        data={'user_id':user_id}
+        return await self.get_all_by_attribute(data,conn)
+
+    async def get_user_expense_by_id(self,user_id,expense_id,conn=None):
+        conditions={'user_id':user_id,'expence_id':expense_id}
+        return await self.get_by_attribute(conditions,conn)
     async def get_total_user_debt(self,user_id,conn=None):
         result= await self.fetchone(
             '''
@@ -34,7 +51,7 @@ class ExpenseParticipantsRepository(BaseRepositories):
             conn=conn 
         )
         return result[0]
-    
+     
     async def get_user_debt_details(self,user_id,conn=None):
         return await self.fetchall( # لیستی از تاپل هاست موثع نمایش حواست باشه
             '''
