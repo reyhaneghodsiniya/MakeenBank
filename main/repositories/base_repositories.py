@@ -67,11 +67,7 @@ class BaseRepositories:
         if not conditions:
             return await self.get_table(conn)
         values=tuple(conditions.values())
-<<<<<<< HEAD
-        conditions=' AND '.join(f'{condition}=%s'for condition in conditions)
-=======
         where_cluse=' AND '.join(f'{condition}=%s'for condition in conditions)
->>>>>>> origin/master
         return await self.fetchone_model(
             f'''
                 SELECT * FROM {self.table} WHERE {where_cluse}
@@ -83,11 +79,7 @@ class BaseRepositories:
         if not conditions:
             return await self.get_table(conn)
         values=tuple(conditions.values())
-<<<<<<< HEAD
-        conditions=' AND '.join(f'{condition}=%s'for condition in conditions)
-=======
         where_cluse=' AND '.join(f'{condition}=%s'for condition in conditions)
->>>>>>> origin/master
         return await self.fetchall_model(
             f'''
                 SELECT * FROM {self.table} WHERE {where_cluse}
@@ -122,10 +114,7 @@ class BaseRepositories:
              , values,
              conn=conn
              )
-<<<<<<< HEAD
-=======
         return result[0]
->>>>>>> origin/master
     async def count(self,attribute,value,conn=None):
         result=await self.fetchone(
             f'''
@@ -148,15 +137,6 @@ class BaseRepositories:
             conn=conn
         )
         
-<<<<<<< HEAD
-    async def attribute_exists(self,attribute,value,conn=None):
-        result= await self.fetchall(
-            f'''
-                SELECT {attribute} FROM {self.table} WHERE {attribute}=%s FOR UPDATE
-            ''',
-            (value,),
-            conn=conn
-=======
     
     async def attribute_exists(self, conditions: dict, conn=None):
         where_cluse = ' AND '.join(f"{attribute} = %s" for attribute in conditions)
@@ -169,7 +149,6 @@ class BaseRepositories:
         ''',
         values,
         conn=conn
->>>>>>> origin/master
         )
         if result:
             return True
