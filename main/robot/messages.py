@@ -1,0 +1,83 @@
+"""همه متن‌هایی که ربات به کاربر نشان می‌دهد، یک‌جا."""
+
+WELCOME = "به MakeenBank خوش آمدید 🏦"
+
+NOT_REGISTERED = "شما هنوز حساب ندارید. برای ساخت حساب، یک PIN ده‌رقمی عددی انتخاب و ارسال کنید."
+REGISTER_SUCCESS = "حساب شما ساخته شد ✅\nشماره حساب: {account_number}\nشما وارد حساب خود شده‌اید."
+ALREADY_REGISTERED = "این حساب قبلاً ثبت‌نام شده است. برای ورود /start را بزنید."
+ACCOUNT_INACTIVE = "حساب شما غیرفعال است. لطفاً با پشتیبانی تماس بگیرید."
+ASK_PIN = "برای ورود، PIN خود را وارد کنید."
+LOGIN_REQUIRED = "ابتدا وارد حساب خود شوید. برای شروع /start را بزنید."
+LOGIN_SUCCESS = "ورود موفق بود ✅"
+INVALID_PIN_FORMAT = "PIN باید دقیقاً ۱۰ رقم عددی باشد. دوباره وارد کنید."
+WRONG_PIN = "PIN اشتباه است. {remaining} بار دیگر می‌توانید تلاش کنید."
+TOO_MANY_ATTEMPTS = "تعداد تلاش‌های ناموفق زیاد بود. برای شروع دوباره /start را بزنید."
+
+BALANCE = "موجودی شما: {balance}"
+
+ASK_DEPOSIT_AMOUNT = "مبلغ واریز را وارد کنید (فقط عدد، حداکثر دو رقم اعشار).\nبرای لغو /cancel را بزنید."
+INVALID_AMOUNT = "مبلغ نامعتبر است. یک عدد مثبت وارد کنید، یا برای لغو /cancel را بزنید."
+DEPOSIT_SUCCESS = "واریز انجام شد ✅\nموجودی جدید: {balance}"
+ASK_WITHDRAW_AMOUNT = "مبلغ برداشت را وارد کنید (فقط عدد، حداکثر دو رقم اعشار).\nبرای لغو /cancel را بزنید."
+INSUFFICIENT_BALANCE = "موجودی کافی نیست. موجودی شما: {balance}\nمبلغ کمتری وارد کنید یا /cancel را بزنید."
+WITHDRAW_SUCCESS = "برداشت انجام شد ✅\nموجودی جدید: {balance}"
+CANCELLED = "عملیات لغو شد."
+
+ASK_TRANSFER_ACCOUNT = "شماره حساب مقصد را وارد کنید.\nبرای لغو /cancel را بزنید."
+RECEIVER_NOT_FOUND = "حساب مقصد پیدا نشد یا غیرفعال است. دوباره وارد کنید یا /cancel را بزنید."
+SELF_TRANSFER = "انتقال به حساب خودتان ممکن نیست. شماره حساب دیگری وارد کنید یا /cancel را بزنید."
+ASK_TRANSFER_AMOUNT = "مبلغ انتقال را وارد کنید.\nبرای لغو /cancel را بزنید."
+TRANSFER_SUCCESS = "انتقال انجام شد ✅\nموجودی جدید: {balance}"
+
+ASK_PAYMENT_CATEGORY = "نوع پرداخت را انتخاب کنید. برای لغو /cancel را بزنید."
+INVALID_CATEGORY = "لطفاً یکی از گزینه‌های کیبورد را انتخاب کنید یا /cancel را بزنید."
+ASK_PAYMENT_AMOUNT = "مبلغ پرداخت را وارد کنید.\nبرای لغو /cancel را بزنید."
+PAYMENT_SUCCESS = "پرداخت انجام شد ✅\nموجودی جدید: {balance}"
+
+HISTORY_TITLE ="(تراکنش‌های یک ماه اخیر):"
+NO_TRANSACTIONS = "تراکنشی ثبت نشده است."
+LOGGED_OUT = "از حساب خود خارج شدید. برای ورود دوباره /start را بزنید."
+USE_MENU = "متوجه نشدم. از دکمه‌های منو استفاده کنید یا /start را بزنید."
+
+ACCESS_DENIED = "شما دسترسی ادمین ندارید."
+ASK_DEACTIVATE = "شماره حساب کاربری را که باید غیرفعال شود وارد کنید. /cancel برای لغو."
+ASK_ACTIVATE = "شماره حساب کاربری را که باید فعال شود وارد کنید. /cancel برای لغو."
+USER_NOT_FOUND = "کاربری با این شماره حساب پیدا نشد. دوباره وارد کنید یا /cancel را بزنید."
+CANNOT_DEACTIVATE_SELF = "نمی‌توانید حساب خودتان را غیرفعال کنید."
+USER_DEACTIVATED = "حساب غیرفعال شد ✅"
+USER_ACTIVATED = "حساب فعال شد ✅"
+ASK_TRANSACTION_ID = "شماره تراکنش را وارد کنید. /cancel برای لغو."
+TRANSACTION_NOT_FOUND = "تراکنشی با این شماره پیدا نشد. دوباره وارد کنید یا /cancel را بزنید."
+
+# نام فارسی نوع تراکنش و دسته پرداخت (کلیدها همان مقادیر enum دیتابیس‌اند)
+TRANSACTION_TYPES = {"deposit": "واریز", "withdraw": "برداشت", "transfer": "انتقال", "payment": "پرداخت"}
+PAYMENT_CATEGORIES = {
+    "mobile_charge": "شارژ موبایل",
+    "bill_payment": "پرداخت قبض",
+    "internet_package": "بسته اینترنت",
+    "gift_card": "کارت هدیه",
+    "other": "سایر",
+}
+
+# متن دکمه‌ها؛ فایل‌های keyboards از همین‌جا می‌خوانند
+BUTTON_BALANCE = "مشاهده موجودی"
+BUTTON_DEPOSIT = "واریز وجه"
+BUTTON_WITHDRAW = "برداشت وجه"
+BUTTON_TRANSFER = "انتقال وجه"
+BUTTON_PAYMENT = "پرداخت"
+BUTTON_HISTORY = "تاریخچه تراکنش‌ها"
+BUTTON_LOGOUT = "خروج از حساب"
+BUTTON_USERS = "لیست کاربران"
+BUTTON_ALL_TRANSACTIONS = "همه تراکنش‌ها"
+BUTTON_RECENT_TRANSACTIONS = "تراکنش‌های اخیر"
+BUTTON_SEARCH_TRANSACTION = "جستجوی تراکنش"
+BUTTON_ACTIVATE = "فعال‌سازی کاربر"
+BUTTON_DEACTIVATE = "غیرفعال‌سازی کاربر"
+
+MENU_BUTTONS = [
+    BUTTON_BALANCE, BUTTON_DEPOSIT, BUTTON_WITHDRAW, BUTTON_TRANSFER, BUTTON_PAYMENT,
+    BUTTON_HISTORY, BUTTON_LOGOUT, BUTTON_USERS, BUTTON_ALL_TRANSACTIONS,
+    BUTTON_RECENT_TRANSACTIONS, BUTTON_SEARCH_TRANSACTION, BUTTON_ACTIVATE, BUTTON_DEACTIVATE,
+]
+
+GENERIC_ERROR = "خطایی رخ داد. لطفاً دوباره تلاش کنید."

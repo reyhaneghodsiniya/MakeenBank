@@ -19,7 +19,7 @@ CREATE TABLE users(
 	pin VARCHAR(60) NOT NULL,
 	account_number VARCHAR(16) UNIQUE NOT NULL,
 	created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,--NOW()
-	balance  NUMERIC(18,2)NOT NULL DEFAULT 0 CHECK(balance=>0), --اعداد اعشاری رو با دقت بالایی دخیره میک
+	balance  NUMERIC(18,2)NOT NULL DEFAULT 0 CHECK(balance>=0), --اعداد اعشاری رو با دقت بالایی دخیره میک
 	role VARCHAR(10) NOT NULL DEFAULT 'user',
 	is_active BOOLEAN NOT NULL DEFAULT True
 );

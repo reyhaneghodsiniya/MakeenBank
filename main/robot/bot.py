@@ -1,30 +1,185 @@
-import os 
-from telegram.ext import Application , CommandHandler,MessageHandler, filters
-from main.robot.handlers.start_handler import start_handler
+from telegram.request import HTTPXRequest
+import logging
+import os
+
 from dotenv import load_dotenv
-load_dotenv()#کارش اینه که فایل .env رو پیدا کنه و اطلاعات داخلش رو بخونه و در اختیار محیط اجرای پایتون قرار بده
-# وقتی load_dotenv() اجرا می‌شه، مقدار BOT_TOKEN رو وارد Environment Variables می‌کنه.
-TOKEN=os.getenv('BOT_TOKEN')#کارش اینه که یک متغیر محیطی رو با اسم مشخص پیدا کنه و مقدارش رو بخونه
-def build_application():
-    if not TOKEN:
-        raise ValueError('BOT_TOKEN not found')
-    application = Application.builder().token(TOKEN).build() # اپلیکیشن میسازه
-    application.add_handler(  #یعنی به اپلیکیشن می‌گیم چه دستورهایی رو بشناسه و برای هرکدوم چه کاری انجام بده.
-        CommandHandler('start',start_handler)  
+from telegram.ext import (
+    Application,
+    CommandHandler,
+    ConversationHandler,
+    MessageHandler,
+    filters,
+)
+
+from main.database.connection import pool
+from main.repositories.transaction_repositories import TransactionRepositories
+from main.repositories.user_repositories import UserRepositories
+from main.robot.handlers.admin_handlers.active_user import receive_activate_account, start_activate
+from main.robot.handlers.admin_handlers.deactive_user import receive_deactivate_account, start_deactivate
+from main.robot.handlers.admin_handlers.show_transaction import (
+    receive_transaction_id,
+    show_all_transactions,
+    show_recent_transactions,
+    start_search,
+)
+from main.robot.handlers.admin_handlers.show_users import show_users
+from main.robot.handlers.cancel_handler import cancel_handler, logout_handler
+from main.robot.handlers.error_handler import error_handler
+from main.robot.handlers.login_handler import receive_login_pin
+from main.robot.handlers.register_handler import receive_register_pin
+from main.robot.handlers.start_handler import start_handler
+from main.robot.handlers.unknown_handler import unknown_handler
+from main.robot.handlers.user_handlers.deposit import receive_deposit_amount, start_deposit
+from main.robot.handlers.user_handlers.payment import (
+    receive_payment_amount,
+    receive_payment_category,
+    start_payment,
+)
+from main.robot.handlers.user_handlers.show_balance import show_balance
+from main.robot.handlers.user_handlers.transaction_history import show_history
+from main.robot.handlers.user_handlers.transfer import (
+    receive_transfer_account,
+    receive_transfer_amount,
+    start_transfer,
+)
+from main.robot.handlers.user_handlers.withdraw import receive_withdraw_amount, start_withdraw
+from main.robot import messages
+from main.robot.states import (
+    ADMIN_ACTIVATE,
+    ADMIN_DEACTIVATE,
+    ADMIN_TRANSACTION_ID,
+    DEPOSIT_AMOUNT,
+    LOGIN_PIN,
+    PAYMENT_AMOUNT,
+    PAYMENT_CATEGORY,
+    REGISTER_PIN,
+    TRANSFER_ACCOUNT,
+    TRANSFER_AMOUNT,
+    WITHDRAW_AMOUNT,
+)
+from main.service.transactionservice import TransactionService
+from main.service.usersevice import UserService
+
+load_dotenv()
+
+logging.basicConfig(
+    format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
+    level=logging.INFO,
+)
+# کتابخانه httpx در سطح INFO آدرس درخواست‌ها را لاگ می‌کند و آدرس شامل توکن ربات است
+logging.getLogger("httpx").setLevel(logging.WARNING)
+
+logger = logging.getLogger(__name__)
+
+
+async def post_init(application: Application):
+    """قبل از شروع دریافت پیام‌ها اجرا می‌شود: اتصال‌های دیتابیس را باز می‌کنیم."""
+    await pool.open(wait=True, timeout=10)
+    logger.info("Database pool opened")
+
+
+async def post_shutdown(application: Application):
+    """هنگام خاموش شدن ربات اجرا می‌شود: اتصال‌ها را می‌بندیم."""
+    await pool.close()
+    logger.info("Database pool closed")
+
+
+def build_application() -> Application:
+    token = os.getenv("BOT_TOKEN")
+    if not token:
+        raise ValueError("BOT_TOKEN not found in .env")
+
+    user_repository = UserRepositories(pool)
+    transaction_repository = TransactionRepositories(pool)
+
+    request = HTTPXRequest(
+    connect_timeout=30,
+    read_timeout=30,
+    write_timeout=30,
+    pool_timeout=30,
     )
-    application.add_handler(
-    MessageHandler(filters.TEXT & ~filters.COMMAND, message_handler)
+
+    application = (
+        Application.builder()
+        .token(token)
+        .request(request)
+        .post_init(post_init)
+        .post_shutdown(post_shutdown)
+        .build()
     )
+
+    # سرویس‌ها یک‌بار ساخته می‌شوند و handlerها از bot_data آن‌ها را برمی‌دارند
+    application.bot_data["user_service"] = UserService(pool, user_repository)
+    application.bot_data["transaction_service"] = TransactionService(
+        pool, user_repository, transaction_repository
+    )
+
+    # ربات بانکی فقط در چت خصوصی کار می‌کند، نه در گروه.
+    # UpdateType.MESSAGE یعنی پیام‌های «ویرایش‌شده» نادیده گرفته شوند (تا ویرایش مبلغ، عملیات را تکرار نکند)
+    private = filters.ChatType.PRIVATE & filters.UpdateType.MESSAGE
+
+    # گفتگوی ورود/ثبت‌نام: /start شروع می‌کند و بعد منتظر PIN می‌ماند.
+    # fallbacks: اگر وسط گفتگو دوباره /start زده شد، از اول شروع می‌شود.
+    auth_conversation = ConversationHandler(
+        entry_points=[CommandHandler("start", start_handler, filters=private)],
+        states={
+            LOGIN_PIN: [
+                MessageHandler(private & filters.TEXT & ~filters.COMMAND, receive_login_pin)
+            ],
+            REGISTER_PIN: [
+                MessageHandler(private & filters.TEXT & ~filters.COMMAND, receive_register_pin)
+            ],
+        },
+        fallbacks=[CommandHandler("start", start_handler, filters=private)],
+    )
+    application.add_handler(auth_conversation)
+
+    # همه دکمه‌های منو در «یک» گفتگو هستند، تا زدن دکمه جدید وسط یک عملیات، آن را عوض کند
+    # (نه اینکه متن دکمه به‌جای مبلغ خوانده شود).
+    def button(text, callback):
+        return MessageHandler(private & filters.Text([text]), callback)
+
+    # پیام متنی‌ای که دستور یا دکمه منو نیست
+    typed = private & filters.TEXT & ~filters.COMMAND & ~filters.Text(messages.MENU_BUTTONS)
+
+    states = {
+        DEPOSIT_AMOUNT: receive_deposit_amount,
+        WITHDRAW_AMOUNT: receive_withdraw_amount,
+        TRANSFER_ACCOUNT: receive_transfer_account,
+        TRANSFER_AMOUNT: receive_transfer_amount,
+        PAYMENT_CATEGORY: receive_payment_category,
+        PAYMENT_AMOUNT: receive_payment_amount,
+        ADMIN_DEACTIVATE: receive_deactivate_account,
+        ADMIN_ACTIVATE: receive_activate_account,
+        ADMIN_TRANSACTION_ID: receive_transaction_id,
+    }
+    menu_conversation = ConversationHandler(
+        entry_points=[
+            button(messages.BUTTON_BALANCE, show_balance),
+            button(messages.BUTTON_DEPOSIT, start_deposit),
+            button(messages.BUTTON_WITHDRAW, start_withdraw),
+            button(messages.BUTTON_TRANSFER, start_transfer),
+            button(messages.BUTTON_PAYMENT, start_payment),
+            button(messages.BUTTON_HISTORY, show_history),
+            button(messages.BUTTON_LOGOUT, logout_handler),
+            button(messages.BUTTON_USERS, show_users),
+            button(messages.BUTTON_ALL_TRANSACTIONS, show_all_transactions),
+            button(messages.BUTTON_RECENT_TRANSACTIONS, show_recent_transactions),
+            button(messages.BUTTON_SEARCH_TRANSACTION, start_search),
+            button(messages.BUTTON_ACTIVATE, start_activate),
+            button(messages.BUTTON_DEACTIVATE, start_deactivate),
+            CommandHandler("deposit", start_deposit, filters=private),
+            CommandHandler("withdraw", start_withdraw, filters=private),
+        ],
+        states={state: [MessageHandler(typed, callback)] for state, callback in states.items()},
+        fallbacks=[CommandHandler("cancel", cancel_handler, filters=private)],
+        allow_reentry=True,
+    )
+    application.add_handler(menu_conversation)
+
+    # این دو باید آخر باشند: فقط وقتی اجرا می‌شوند که هیچ گفتگویی پیام را نگرفته باشد
+    application.add_handler(CommandHandler("cancel", cancel_handler, filters=private))
+    application.add_handler(MessageHandler(private & filters.TEXT, unknown_handler))
+
+    application.add_error_handler(error_handler)
     return application
-
-
-#  ساخت ربات 
-# - Application.builder() → شروع ساخت ربات.
-# - .token(TOKEN) → معرفی توکن ربات.
-# - .build() → ساخت شیء نهایی ربات.
-# - app → متغیری که شیء ساخته‌شده رو نگه می‌داره
-
-# - MessageHandler برای دریافت پیام‌هاست.
-# - filters.TEXT پیام‌های متنی رو انتخاب می‌کنه.
-# - ~filters.COMMAND دستورهایی مثل /start رو از این فیلتر خارج می‌کنه.
-# - message_handler تابعیه که پیام‌های متنی رو پردازش می‌کنه.

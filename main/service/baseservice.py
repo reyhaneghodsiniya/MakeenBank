@@ -11,8 +11,9 @@ class BaseServices:
                 yield connection
     
     async def check_admin(self, user_id):
-        admin = await user_repository.get_user_by_id(user_id) # import
-        if admin is None or admin.role != "admin" or not admin.is_active: 
+        admin = await self.user_repository.get_user_by_id(user_id)
+
+        if admin is None or admin.role != "admin" or not admin.is_active:
             raise PermissionError("Access denied.")
         
     async def attribute_exists(self,attribute_id , repository):

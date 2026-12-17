@@ -1,0 +1,18 @@
+"""حالت‌های (state) گفتگوهای چندمرحله‌ای ربات.
+
+هر عدد یعنی «ربات الان منتظر چه پیامی از کاربر است».
+فایل‌های start_handler و login_handler و register_handler همه از همین‌جا می‌خوانند
+تا به هم import چرخشی نداشته باشند.
+"""
+
+LOGIN_PIN = 0  # منتظر PIN برای ورود
+REGISTER_PIN = 1  # منتظر PIN برای ثبت‌نام
+DEPOSIT_AMOUNT = 2  # منتظر مبلغ واریز
+WITHDRAW_AMOUNT = 3  # منتظر مبلغ برداشت
+TRANSFER_ACCOUNT = 4  # منتظر شماره حساب مقصد
+TRANSFER_AMOUNT = 5  # منتظر مبلغ انتقال
+PAYMENT_CATEGORY = 6  # منتظر نوع پرداخت
+PAYMENT_AMOUNT = 7  # منتظر مبلغ پرداخت
+ADMIN_DEACTIVATE = 8  # منتظر شماره حساب برای غیرفعال‌سازی
+ADMIN_ACTIVATE = 9  # منتظر شماره حساب برای فعال‌سازی
+ADMIN_TRANSACTION_ID = 10  # منتظر شماره تراکنش

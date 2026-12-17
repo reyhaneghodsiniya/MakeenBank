@@ -11,6 +11,8 @@ class ReceiverNotFoundError(ValueError):
 
 class SelfTransferError(ValueError):
     """انتقال به حساب خود مجاز نیست."""
+
+
 VALID_PAYMENT_CATEGORIES = {
     "mobile_charge",
     "bill_payment",
@@ -32,12 +34,19 @@ class TransactionService(BaseServices):
     async def _check_balance(self, user_id, amount, conn):
         balance = await self.user_repository.get_user_balance_for_update(user_id,conn=conn)
         if amount > balance:
-            raise ValueError("Insufficient balance. Please enter a valid amount.")
+            raise InsufficientBalanceError("Insufficient balance. Please enter a valid amount.")
         
     async def _change_balance(self, user_id, amount, transaction_type,transaction_category=None, conn=None):
         await self.user_repository.update_balance(user_id,amount if transaction_type == "deposit" else -amount,conn=conn)
-        #  dict
-        return await self.transaction_repository.add_transaction(user_id,transaction_type,transaction_category,amount,conn=conn)
+        await self.transaction_repository.add_transaction(
+            {
+                "user_id": user_id,
+                "transaction_type": transaction_type,
+                "transaction_category": transaction_category,
+                "amount": amount,
+            },
+            conn=conn,
+        )
         
     async def deposit(self, user_id, amount, conn=None):
         self._validate_amount(amount)
@@ -89,7 +98,7 @@ class TransactionService(BaseServices):
                 
     async def search_transaction(self,admin_id,transaction_id):
         await self.check_admin(admin_id)
-        return await self.transaction_repository.get_transaction_by_id(transaction_id)
+        return await self.transaction_repository.get_transacton_by_id(transaction_id)
 
     async def show_all_transactions(self,admin_id):
         await self.check_admin(admin_id)
@@ -97,8 +106,12 @@ class TransactionService(BaseServices):
     
     async def show_recant_transactions(self,admin_id):
         await self.check_admin(admin_id)
-        return await self.transaction_repository.get_recent_transactions()
+        return await self.transaction_repository.recent_transactions()
     
-    async def show_transaction_by_date_range(self,admin_id):
+    async def show_transaction_by_date_range(self,admin_id,start_date,end_date):
         await self.check_admin(admin_id)
-        return await self.transaction_repository.get_transaction_by_date_range()
+        return await self.transaction_repository.get_transaction_by_date_range(start_date,end_date)
+
+    async def show_user_transactions(self, user_id):
+        """تراکنش‌های یک ماه اخیر خود کاربر."""
+        return await self.transaction_repository.get_recent_transactions(user_id)

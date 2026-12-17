@@ -67,7 +67,11 @@ class BaseRepositories:
         if not conditions:
             return await self.get_table(conn)
         values=tuple(conditions.values())
+<<<<<<< HEAD
+        conditions=' AND '.join(f'{condition}=%s'for condition in conditions)
+=======
         where_cluse=' AND '.join(f'{condition}=%s'for condition in conditions)
+>>>>>>> origin/master
         return await self.fetchone_model(
             f'''
                 SELECT * FROM {self.table} WHERE {where_cluse}
@@ -79,7 +83,11 @@ class BaseRepositories:
         if not conditions:
             return await self.get_table(conn)
         values=tuple(conditions.values())
+<<<<<<< HEAD
+        conditions=' AND '.join(f'{condition}=%s'for condition in conditions)
+=======
         where_cluse=' AND '.join(f'{condition}=%s'for condition in conditions)
+>>>>>>> origin/master
         return await self.fetchall_model(
             f'''
                 SELECT * FROM {self.table} WHERE {where_cluse}
@@ -95,7 +103,7 @@ class BaseRepositories:
                 UPDATE {self.table}
                 SET {attribute} = %s #
                 WHERE  {columns}
-    
+
             '''
             , values,
             conn=conn
@@ -114,20 +122,24 @@ class BaseRepositories:
              , values,
              conn=conn
              )
+<<<<<<< HEAD
+=======
         return result[0]
+>>>>>>> origin/master
     async def count(self,attribute,value,conn=None):
         result=await self.fetchone(
             f'''
                   SELECT COUNT(*) FROM {self.table} WHERE {attribute}=%s
             ''',
-            (value,)
+            (value,),
+            conn=conn
         )
         return result[0]
     
     async def delete(self,data,conn=None):
-        columns = ", ".join(f"{column} = %s" for column in data)
+        columns = " AND ".join(f"{column} = %s" for column in data)
         values = tuple(data.values())
-        await self.commt(
+        await self.commit(
             f'''
                 DELETE FROM {self.table}
                 WHERE {columns}
@@ -136,6 +148,15 @@ class BaseRepositories:
             conn=conn
         )
         
+<<<<<<< HEAD
+    async def attribute_exists(self,attribute,value,conn=None):
+        result= await self.fetchall(
+            f'''
+                SELECT {attribute} FROM {self.table} WHERE {attribute}=%s FOR UPDATE
+            ''',
+            (value,),
+            conn=conn
+=======
     
     async def attribute_exists(self, conditions: dict, conn=None):
         where_cluse = ' AND '.join(f"{attribute} = %s" for attribute in conditions)
@@ -148,6 +169,7 @@ class BaseRepositories:
         ''',
         values,
         conn=conn
+>>>>>>> origin/master
         )
         if result:
             return True

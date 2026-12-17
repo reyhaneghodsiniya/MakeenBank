@@ -1,16 +1,23 @@
-from telegram import ReplyKeyboardMarkup, KeyboardButton
+from telegram import KeyboardButton, ReplyKeyboardMarkup
+
+from main.robot import messages
 
 
 def user_menu():
     keyboard = [
-        [KeyboardButton("مشاهده موجودی")],
-        [KeyboardButton("انتقال وجه")],
-        [KeyboardButton("تاریخچه تراکنش‌ها")],
-        [KeyboardButton("خروج از حساب")]
+        [KeyboardButton(messages.BUTTON_BALANCE)],
+        [KeyboardButton(messages.BUTTON_DEPOSIT), KeyboardButton(messages.BUTTON_WITHDRAW)],
+        [KeyboardButton(messages.BUTTON_TRANSFER), KeyboardButton(messages.BUTTON_PAYMENT)],
+        [KeyboardButton(messages.BUTTON_HISTORY)],
+        [KeyboardButton(messages.BUTTON_LOGOUT)],
     ]
 
     return ReplyKeyboardMarkup(
         keyboard,
         resize_keyboard=True
     )
-    
+
+
+def payment_menu():
+    keyboard = [[KeyboardButton(title)] for title in messages.PAYMENT_CATEGORIES.values()]
+    return ReplyKeyboardMarkup(keyboard, resize_keyboard=True)
