@@ -8,11 +8,11 @@ class SharedExpensesRepository(BaseRepositories):
         data={'total_amount':new_total_amount}
         await self.update('expense_id',expense_id,data,conn)
         
-    async def delete_shared_expence(self,data,conn=None):
+    async def delete_shared_expense(self,data,conn=None):
             await self.delete(data,conn)
 
-    async def count_user_shared_expence(self,user_id,conn=None):
-        return await self.count('user_id',user_id,conn)
+    async def count_user_shared_expense(self,user_id,conn=None):
+        return await self.count('creator_id',user_id,conn)
     
     
     async def get_expense_by_id(self,expence_id,conn=None):

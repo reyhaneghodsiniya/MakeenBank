@@ -10,8 +10,8 @@ class UserRepositories(BaseRepositories):
         return await self.get_table(conn)
     
     async def update_user(self,new_pin,user_id,conn=None):
-        new_pin={'pin':new_pin}
-        await self.update('user_id',user_id,new_pin,conn)
+        condition={'user_id':user_id}
+        await self.update('pin',new_pin,condition,conn)
     
     async def update_balance(self, user_id, amount, conn=None):
         balance=await self.get_user_balance_for_update(user_id,conn)

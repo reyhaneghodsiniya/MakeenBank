@@ -67,7 +67,7 @@ class BaseRepositories:
         if not conditions:
             return await self.get_table(conn)
         values=tuple(conditions.values())
-        where_cluse='AND'.join(f'{condition}=%s'for condition in conditions)
+        where_cluse=' AND '.join(f'{condition}=%s'for condition in conditions)
         return await self.fetchone_model(
             f'''
                 SELECT * FROM {self.table} WHERE {where_cluse}
@@ -79,7 +79,7 @@ class BaseRepositories:
         if not conditions:
             return await self.get_table(conn)
         values=tuple(conditions.values())
-        where_cluse='AND'.join(f'{condition}=%s'for condition in conditions)
+        where_cluse=' AND '.join(f'{condition}=%s'for condition in conditions)
         return await self.fetchall_model(
             f'''
                 SELECT * FROM {self.table} WHERE {where_cluse}
@@ -93,13 +93,14 @@ class BaseRepositories:
         return await self.commit(
             f'''
                 UPDATE {self.table}
-                SET {attribute} = %s
+                SET {attribute} = %s #
                 WHERE  {columns}
     
             '''
             , values,
             conn=conn
             )
+        
     async def insert(self, data,attribute,conn=None):
         columns = ', '.join(data.keys())
         a = ', '.join(['%s'] * len(data))
@@ -114,7 +115,7 @@ class BaseRepositories:
              conn=conn
              )
         return result[0]
-    async def count(self,attribute,value):
+    async def count(self,attribute,value,conn=None):
         result=await self.fetchone(
             f'''
                   SELECT COUNT(*) FROM {self.table} WHERE {attribute}=%s
