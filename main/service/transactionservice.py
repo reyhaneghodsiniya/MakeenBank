@@ -74,20 +74,6 @@ class TransactionService(BaseServices):
         if receiver.user_id == user_id:
             raise SelfTransferError("You cannot transfer money to your own account.")
         return receiver
-<<<<<<< HEAD
-
-    async def transfer(self, user_id, account_number, amount):
-        self._validate_amount(amount)
-        async with self.get_connection_and_transaction() as conn:
-                receiver = await self.find_receiver(user_id, account_number, conn)
-                # قفل دو حساب همیشه به ترتیب user_id گرفته می‌شود تا دو انتقال هم‌زمانِ برعکس، deadlock نشوند
-                for locked_id in sorted((user_id, receiver.user_id)):
-                    await self.user_repository.get_user_balance_for_update(locked_id, conn=conn)
-                await self._check_balance(user_id, amount, conn)
-                await self._change_balance(user_id, amount, "transfer", conn=conn)
-                await self._change_balance(receiver.user_id, amount, "deposit", conn=conn)
-
-=======
              
     async def transfer(self, user_id, account_number, amount, conn=None):
         self._validate_amount(amount)
@@ -102,7 +88,6 @@ class TransactionService(BaseServices):
                 await self.deposit(receiver_id, amount, conn=conn)
     
                 
->>>>>>> origin/master
     async def payment(self, user_id, amount, transaction_category):
         self._validate_amount(amount)
         if transaction_category not in VALID_PAYMENT_CATEGORIES:
