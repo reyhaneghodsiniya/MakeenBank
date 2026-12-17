@@ -18,6 +18,6 @@ async def show_history(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not transactions:
         await update.message.reply_text(messages.NO_TRANSACTIONS)
     else:
-        lines = [format_transaction(t) for t in transactions[:20]]
+        lines = [format_transaction(t) for t in transactions[:]]
         await send_lines(update.message, messages.HISTORY_TITLE, lines)
     return ConversationHandler.END

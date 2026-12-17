@@ -87,16 +87,19 @@ class BaseRepositories:
             values,
             conn=conn
         )
-    async def update(self, where: dict, data: dict, conn=None):
-        """ستون‌های data را در ردیف‌هایی که با where مطابقت دارند تغییر می‌دهد."""
-        set_clause = ", ".join(f"{column} = %s" for column in data)
-        where_clause = " AND ".join(f"{column} = %s" for column in where)
-        values = tuple(data.values()) + tuple(where.values())
+    async def update(self, attribute, value, data,conn=None):
+        columns = ", ".join(f"{column} = %s" for column in data)
+        values =  (value,)+tuple(data.values())
         return await self.commit(
-            f"UPDATE {self.table} SET {set_clause} WHERE {where_clause}",
-            values,
-            conn=conn,
-        )
+            f'''
+                UPDATE {self.table}
+                SET {attribute} = %s #
+                WHERE  {columns}
+
+            '''
+            , values,
+            conn=conn
+            )
     async def insert(self, data,conn=None):
         columns = ', '.join(data.keys())
         a = ', '.join(['%s'] * len(data))

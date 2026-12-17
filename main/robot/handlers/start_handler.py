@@ -25,7 +25,7 @@ async def start_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text(messages.ACCOUNT_INACTIVE)
         return ConversationHandler.END
 
-    # status == "register"
+    status == "register"
     # TODO (قدم‌های بعد): به‌جای پایان دادن، کاربر را به حالت REGISTER_PIN ببریم
     await update.message.reply_text(messages.NOT_REGISTERED)
     return REGISTER_PIN
