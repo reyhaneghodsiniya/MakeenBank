@@ -13,13 +13,8 @@ class ExpenseParticipantsRepository(BaseRepositories):
         
     async def update_expense_participant_by_amount(self,user_id,expense_id,new_amount,conn=None):
         data={'user_id':user_id,'expense_id':expense_id}
-<<<<<<< HEAD
-        await self.update(data,{'amount':new_amount},conn)
-        
-=======
         await self.update('amount',new_amount,data,conn)
     
->>>>>>> origin/master
     async def get_participants_by_expense_id(self,expense_id,conn=None):
         data={'expense_id':expense_id}
         result= await self.get_all_by_attribute(data,conn)

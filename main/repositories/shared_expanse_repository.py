@@ -11,7 +11,6 @@ class SharedExpensesRepository(BaseRepositories):
         data={'total_amount':new_total_amount}
         await self.update({'expense_id':expense_id},data,conn)
         
-<<<<<<< HEAD
     async def delete_shared_expence(self,expense_id,conn=None):
         data={'expense_id':expense_id}
         await self.delete(data,conn)
@@ -22,14 +21,6 @@ class SharedExpensesRepository(BaseRepositories):
     async def get_user_expense_by_id(self,user_id,expence_id,conn=None):
         conditions={'creator_id':user_id,'expense_id':expence_id}
         return await self.get_by_attribute(conditions,conn)
-=======
-    async def delete_shared_expense(self,data,conn=None):
-            await self.delete(data,conn)
-
-    async def count_user_shared_expense(self,user_id,conn=None):
-        return await self.count('creator_id',user_id,conn)
-    
->>>>>>> origin/master
     
     async def get_expense_by_id(self,expence_id,conn=None):
         conditions={'expense_id':expence_id}
