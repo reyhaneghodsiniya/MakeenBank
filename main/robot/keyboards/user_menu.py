@@ -21,3 +21,18 @@ def user_menu():
 def payment_menu():
     keyboard = [[KeyboardButton(title)] for title in messages.PAYMENT_CATEGORIES.values()]
     return ReplyKeyboardMarkup(keyboard, resize_keyboard=True)
+
+
+def history_menu():
+    keyboard = [
+        [KeyboardButton(messages.BUTTON_HISTORY_MONTH)],
+        [KeyboardButton(messages.BUTTON_HISTORY_CUSTOM)],
+        [KeyboardButton(messages.BUTTON_HISTORY_ALL)],
+        [KeyboardButton(messages.BUTTON_BACK)],
+    ]
+
+    return ReplyKeyboardMarkup(
+        keyboard,
+        resize_keyboard=True,
+        one_time_keyboard=False
+    )

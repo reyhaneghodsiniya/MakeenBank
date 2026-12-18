@@ -10,6 +10,7 @@ FLOW_KEY = "flow"
 async def cancel_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """/cancel: عملیات نیمه‌کاره (مثل واریز) را لغو می‌کند، ولی کاربر وارد حسابش می‌ماند."""
     context.user_data.pop(FLOW_KEY, None)
+    context.user_data.pop("history_start_date", None)
     menu = current_menu(context) if SESSION_KEY in context.user_data else None
     await update.message.reply_text(messages.CANCELLED, reply_markup=menu)
     return ConversationHandler.END

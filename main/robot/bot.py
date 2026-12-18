@@ -36,7 +36,15 @@ from main.robot.handlers.user_handlers.payment import (
     start_payment,
 )
 from main.robot.handlers.user_handlers.show_balance import show_balance
-from main.robot.handlers.user_handlers.transaction_history import show_history
+from main.robot.handlers.user_handlers.transaction_history import (
+    start_history,
+    show_month_history,
+    show_all_user_history,
+    start_custom_history,
+    receive_history_start_date,
+    receive_history_end_date,
+    back_to_main_menu,
+)
 from main.robot.handlers.user_handlers.transfer import (
     receive_transfer_account,
     receive_transfer_amount,
@@ -56,6 +64,8 @@ from main.robot.states import (
     TRANSFER_ACCOUNT,
     TRANSFER_AMOUNT,
     WITHDRAW_AMOUNT,
+    HISTORY_START_DATE,
+    HISTORY_END_DATE,
 )
 from main.service.transactionservice import TransactionService
 from main.service.usersevice import UserService
@@ -152,6 +162,8 @@ def build_application() -> Application:
         ADMIN_DEACTIVATE: receive_deactivate_account,
         ADMIN_ACTIVATE: receive_activate_account,
         ADMIN_TRANSACTION_ID: receive_transaction_id,
+        HISTORY_START_DATE: receive_history_start_date,
+        HISTORY_END_DATE: receive_history_end_date,
     }
     menu_conversation = ConversationHandler(
         entry_points=[
@@ -160,7 +172,12 @@ def build_application() -> Application:
             button(messages.BUTTON_WITHDRAW, start_withdraw),
             button(messages.BUTTON_TRANSFER, start_transfer),
             button(messages.BUTTON_PAYMENT, start_payment),
-            button(messages.BUTTON_HISTORY, show_history),
+
+            button(messages.BUTTON_HISTORY, start_history),
+            button(messages.BUTTON_HISTORY_MONTH, show_month_history),
+            button(messages.BUTTON_HISTORY_CUSTOM, start_custom_history),
+            button(messages.BUTTON_HISTORY_ALL, show_all_user_history),
+            button(messages.BUTTON_BACK, back_to_main_menu),
             button(messages.BUTTON_LOGOUT, logout_handler),
             button(messages.BUTTON_USERS, show_users),
             button(messages.BUTTON_ALL_TRANSACTIONS, show_all_transactions),
@@ -168,6 +185,7 @@ def build_application() -> Application:
             button(messages.BUTTON_SEARCH_TRANSACTION, start_search),
             button(messages.BUTTON_ACTIVATE, start_activate),
             button(messages.BUTTON_DEACTIVATE, start_deactivate),
+
             CommandHandler("deposit", start_deposit, filters=private),
             CommandHandler("withdraw", start_withdraw, filters=private),
         ],

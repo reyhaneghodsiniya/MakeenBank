@@ -16,3 +16,5 @@ PAYMENT_AMOUNT = 7  # منتظر مبلغ پرداخت
 ADMIN_DEACTIVATE = 8  # منتظر شماره حساب برای غیرفعال‌سازی
 ADMIN_ACTIVATE = 9  # منتظر شماره حساب برای فعال‌سازی
 ADMIN_TRANSACTION_ID = 10  # منتظر شماره تراکنش
+HISTORY_START_DATE = 11  # منتظر تاریخ شروع
+HISTORY_END_DATE = 12    # منتظر تاریخ پایان
