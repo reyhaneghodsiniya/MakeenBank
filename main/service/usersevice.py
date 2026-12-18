@@ -16,16 +16,18 @@ class UserService(BaseServices):
             raise ValueError("Invalid PIN.")
         return user, "login"
 
-    async def register(self,telegram_id,pin,balance=0):
+    async def register(self,telegram_id,pin,email,balance=0):
         async with self.get_connection_and_transaction() as conn: 
             if not pin.isdigit() or len(pin) != 10:
                 raise ValueError("PIN must contain exactly 10 digits.")
             hashed_pin = bcrypt.hashpw(pin.encode("utf-8"),bcrypt.gensalt()).decode("utf-8")
+            if await self.user_repository.get_user_by_email(email, conn) is not None:
+                raise ValueError("Email already exists.")
             while True:
                 account_number=''.join(secrets.choice('0123456789') for _ in range(16))
                 if not await self.user_repository.account_number_exists(account_number,conn):
                     break
-            data={'telegram_id':telegram_id,'pin':hashed_pin,'account_number':account_number,'balance':balance}
+            data={'telegram_id':telegram_id,'pin':hashed_pin,'account_number':account_number,'balance':balance,"email": email}
             return await self.user_repository.add_user(data,conn)
             
     async def show_balance(self, user_id):
