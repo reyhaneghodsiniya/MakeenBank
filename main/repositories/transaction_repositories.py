@@ -5,7 +5,7 @@ class TransactionRepositories(BaseRepositories):
         super().__init__(pool,Transaction,'transactions')
         
     async def add_transaction (self,data:dict,conn=None):
-        return await self.insert(data,'transaction',conn)
+        return await self.insert(data,'transaction_id',conn)
         
     async def get_transacton_by_id(self,transaction_id,conn=None):
         conditions={'transaction_id':transaction_id}
@@ -49,23 +49,25 @@ class TransactionRepositories(BaseRepositories):
             conn=conn
         )
     
-    async def get_user_transaction_count(self,user_id):
-        return await self.count('user_id',user_id)
+    async def get_user_transaction_count(self,user_id,conn=None):
+        return await self.count('user_id',user_id,conn)
     
-    async def get_recent_transactions(self, user_id):
+    async def get_recent_transactions(self, user_id,conn=None):
         return await self.fetchall_model(
             """
                 SELECT * FROM transactions WHERE user_id = %s
                 AND created_at >= NOW() - INTERVAL '1 month'
                 ORDER BY created_at DESC
             """,
-            (user_id,)
+            (user_id,),
+            conn=conn
         )
-    async def recent_transactions(self):
+    async def recent_transactions(self,conn=None):
         return await self.fetchall_model(
             '''
                 SELECT * FROM transactions WHERE created_at>= NOW()-INTERVAL '1 month'
                 ORDER BY created_at DESC
-            '''
-            
+            ''',
+            (),
+            conn=conn
         )

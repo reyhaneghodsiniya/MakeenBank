@@ -5,7 +5,7 @@ class ExpenseParticipantsRepository(BaseRepositories):
         super().__init__(pool,ExpenseParticipants,'expense_participants')
 
     async def add_expense_participant(self,data:dict,conn=None):
-        await self.insert(data,conn)
+        await self.insert(data,None,conn)
         
     async def remove_expense_participant(self,user_id,expense_id,conn=None):
         data={'user_id':user_id,'expense_id':expense_id}
@@ -20,7 +20,10 @@ class ExpenseParticipantsRepository(BaseRepositories):
         result= await self.get_all_by_attribute(data,conn)
         users=[user.user_id for user in result]
         return users
-    
+    async def get_participant_objects_by_expense_id(self, expense_id, conn=None):
+        data = {'expense_id': expense_id}
+        return await self.get_all_by_attribute(data, conn)
+
     async def update_participant_paid_status(self,user_id,expense_id,conn=None):
         data={'user_id':user_id,'expense_id':expense_id}
         await self.update(data,{'is_paid':True},conn)
@@ -35,7 +38,7 @@ class ExpenseParticipantsRepository(BaseRepositories):
         return await self.get_all_by_attribute(data,conn)
 
     async def get_user_expense_by_id(self,user_id,expense_id,conn=None):
-        conditions={'user_id':user_id,'expence_id':expense_id}
+        conditions={'user_id':user_id,'expense_id':expense_id}
         return await self.get_by_attribute(conditions,conn)
     async def get_total_user_debt(self,user_id,conn=None):
         result= await self.fetchone(
