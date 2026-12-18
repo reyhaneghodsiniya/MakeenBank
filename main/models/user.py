@@ -8,4 +8,4 @@ class User:
         self.balance = balance
         self.role = role
         self.is_active = is_active
-        self.email = email
+        self.email = email 
