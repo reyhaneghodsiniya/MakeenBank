@@ -29,6 +29,15 @@ class UserRepositories(BaseRepositories):
     async def add_user(self, data: dict,conn=None):
         return await self.insert(data,'user_id', conn)
     
+    async def get_user_by_email(self, email, conn=None):
+        return await self.get_by_attribute({"email": email},conn) 
+    
+    async def get_user_email(self, user_id, conn=None):
+        user = await self.get_by_attribute({"user_id": user_id},conn=conn)
+        if user:
+            return user.email
+        return None
+    
     async def get_user_by_id(self,user_id,conn=None):
         conditions={'user_id':user_id}
         return await self.get_by_attribute(conditions,conn)
