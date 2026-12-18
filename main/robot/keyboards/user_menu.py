@@ -3,7 +3,7 @@ from telegram import KeyboardButton, ReplyKeyboardMarkup
 from main.robot import messages
 
 
-def user_menu():
+def user_menu(with_admin_switch=False):
     keyboard = [
         [KeyboardButton(messages.BUTTON_BALANCE)],
         [KeyboardButton(messages.BUTTON_DEPOSIT), KeyboardButton(messages.BUTTON_WITHDRAW)],
@@ -11,6 +11,11 @@ def user_menu():
         [KeyboardButton(messages.BUTTON_HISTORY)],
         [KeyboardButton(messages.BUTTON_LOGOUT)],
     ]
+
+    if with_admin_switch:
+        keyboard.append([KeyboardButton(messages.BUTTON_SWITCH_ADMIN)])
+    keyboard.append([KeyboardButton(messages.BUTTON_LOGOUT)])
+
 
     return ReplyKeyboardMarkup(
         keyboard,

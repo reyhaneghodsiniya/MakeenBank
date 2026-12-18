@@ -12,6 +12,7 @@ from main.robot.keyboards.admin_menu import admin_menu
 from main.robot.keyboards.user_menu import user_menu
 
 SESSION_KEY = "user_id"
+MENU_VIEW_KEY = "menu_view"   # فقط برای ادمین: "user" یعنی منوی کاربری را می‌بیند
 
 
 async def check_authentication(update: Update, context: ContextTypes.DEFAULT_TYPE) -> bool:
@@ -41,5 +42,9 @@ async def check_authentication(update: Update, context: ContextTypes.DEFAULT_TYP
 
 
 def current_menu(context: ContextTypes.DEFAULT_TYPE):
-    """کیبورد مناسب نقش کاربر واردشده."""
-    return admin_menu() if context.user_data.get("role") == "admin" else user_menu()
+    """کیبورد مناسب نقش کاربر واردشده (و برای ادمین، منویی که انتخاب کرده)."""
+    if context.user_data.get("role") != "admin":
+        return user_menu()
+    if context.user_data.get(MENU_VIEW_KEY) == "user":
+        return user_menu(with_admin_switch=True)
+    return admin_menu()

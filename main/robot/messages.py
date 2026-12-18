@@ -67,6 +67,10 @@ INVALID_HISTORY_RANGE = (
 LOGGED_OUT = "از حساب خود خارج شدید. برای ورود دوباره /start را بزنید."
 USE_MENU = "متوجه نشدم. از دکمه‌های منو استفاده کنید یا /start را بزنید."
 
+BUTTON_SWITCH_USER = "👤 منوی کاربری"
+BUTTON_SWITCH_ADMIN = "🛠 منوی مدیریت"
+SWITCHED_TO_USER = "به منوی کاربری رفتید."
+SWITCHED_TO_ADMIN = "به منوی مدیریت رفتید."
 ACCESS_DENIED = "شما دسترسی ادمین ندارید."
 ASK_DEACTIVATE = "شماره حساب کاربری را که باید غیرفعال شود وارد کنید. /cancel برای لغو."
 ASK_ACTIVATE = "شماره حساب کاربری را که باید فعال شود وارد کنید. /cancel برای لغو."
@@ -106,7 +110,7 @@ MENU_BUTTONS = [
     BUTTON_BALANCE, BUTTON_DEPOSIT, BUTTON_WITHDRAW, BUTTON_TRANSFER, BUTTON_PAYMENT,
     BUTTON_HISTORY, BUTTON_LOGOUT, BUTTON_USERS, BUTTON_ALL_TRANSACTIONS,
     BUTTON_RECENT_TRANSACTIONS, BUTTON_SEARCH_TRANSACTION, BUTTON_ACTIVATE, BUTTON_DEACTIVATE,
-    BUTTON_HISTORY_MONTH, BUTTON_HISTORY_CUSTOM, BUTTON_HISTORY_ALL,BUTTON_BACK
+    BUTTON_HISTORY_MONTH, BUTTON_HISTORY_CUSTOM, BUTTON_HISTORY_ALL,BUTTON_BACK,BUTTON_SWITCH_USER, BUTTON_SWITCH_ADMIN,
 ]
 
 GENERIC_ERROR = "خطایی رخ داد. لطفاً دوباره تلاش کنید."
