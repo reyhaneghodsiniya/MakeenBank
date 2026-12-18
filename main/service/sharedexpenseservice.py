@@ -67,7 +67,6 @@ class ExpenseService(BaseService):
                 elif difference < 0:
                     await self.transaction_service.deposit(creator_id, abs(difference), conn)
                 await self.expense_repository.edit_total_amount(new_amount, expense_id, conn)
-            
             if 'add_user' in update:
                 for user in update['add_user']:
                     user_id, amount = next(iter(user.items()))
