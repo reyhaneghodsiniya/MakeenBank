@@ -1,11 +1,19 @@
-
 from telegram import Update
 from telegram.ext import ContextTypes
 
-#هر اتفاقی که در تلگرام برای ربات می‌افته و به ربات گزارش می‌شه، در قالب یک Update به برنامه ما می‌رسه
-async def start(update: Update, context: ContextTypes.DEFAULT_TYPE): #	امکانات و اطلاعات کمکی برای اجرای Handler
-    await update.message.reply_text( #یعنی به پیام کاربر پاسخ متنی بده.
-        "hello welcome to makeen"
+async def start_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    telegram_id = update.effective_user.id
+    await update.message.reply_text(
+        "wellcome to MakeenBank"
     )
+    user, status = await user_service.check_user_for_login(telegram_id)
+    if status == "register":
+        context.user_data["state"] = "waiting_for_register"
+        await update.message.reply_text("You don't have an account yet. Let's register!")
 
-    
+    elif status == "inactive":
+        await update.message.reply_text("your account is deactive ")
+
+    elif status == "login":
+        context.user_data["state"] = "waiting_for_pin"
+        await update.message.reply_text(" inter your pin :")

@@ -1,57 +1,70 @@
 class UserRepositories(BaseRepositories):
     def __init__(self,pool):
-        super().__init__(pool)
+        super().__init__(pool,User,'users')
     
-    async def get_user_by_accountnumber(self, account_number):
-        return await self.fetchone(
+    async def get_user_by_telegram_id(self,telegram_id,conn=None):
+        conditions={'telegram_id':telegram_id}
+        return  await self.get_by_attribute(conditions,conn)
+    
+    async def get_users(self,conn=None):
+        return await self.get_table(conn)
+    
+    async def update_user(self,new_pin,user_id,conn=None):
+        new_pin={'pin':new_pin}
+        await self.update('user_id',user_id,new_pin,conn)
+    
+    async def update_balance(self, user_id, amount, conn=None):
+        balance=await self.get_user_balance_for_update(user_id,conn)
+        new_balance={'balance':balance+amount}
+        await self.update('user_id',user_id,new_balance,conn)
+        
+    async def deactive_user(self,user_id,conn=None):
+        is_active={'is_active':False}
+        await self.update('user_id',user_id,is_active,conn)
+        
+    async def active_user(self,user_id,conn=None):
+        is_active={'is_active':True}
+        await self.update('user_id',user_id,is_active,conn)
+        
+    async def add_user(self, data: dict,conn=None):
+        return await self.insert(data,'user_id', conn)
+    
+    async def get_user_by_id(self,user_id,conn=None):
+        conditions={'user_id':user_id}
+        return await self.get_by_attribute(conditions,conn)
+    
+    async def get_user_by_accountnumber(self, account_number, conn=None):
+        conditions={'account_number':account_number}
+        return  await self.get_by_attribute(conditions,conn)
+    
+    async def account_number_exists(self,account_number,conn=None):
+        return await self.attribute_exists('account_number',account_number,conn)
+    
+    async def user_exists(self, user_id, conn=None):
+        conditions = {'user_id': user_id}
+        return await self.attribute_exists(conditions, conn)
+    
+    async def get_user_balance_for_update(self, user_id, conn=None):
+        result= await self.fetchone(
             '''
-                SELECT * FROM users WHERE account_number= %s
+                SELECT balance FROM users
+                WHERE user_id = %s
+                FOR UPDATE
             ''',
-            (account_number,)     
+            (user_id,),
+            conn=conn
         )
-    async def get_user_by_telegram_id(self,telegram_id):
-        return await self.fetchone(
+        return result[0]
+    async def get_user_balance(self, user_id,conn=None):
+        result= await self.fetchone(
             '''
-                SELECT * FROM users WHERE telegram_id= %s
+                SELECT balance FROM users
+                WHERE user_id = %s
             ''',
-            (telegram_id,)     
+            (user_id,),
+            conn=conn
         )
-    async def show_users(self):
-        return await self.fetchall(
-                  '''
-                    SELECT * FROM users
-                 '''  
-                )
-    async def update_user(self,new_pin,user_id):
-         return await self.commit(
-                 ''''
-                     UPDATE users
-                     SET pin=%s
-                     WHERE user_id=%s
-                 ''',
-                    (new_pin,user_id)
-                 )
-    async def remove_user(self,user_id):
-         return await self.commit(
-             ''''
-                DELETE FROM users WHERE user_id=%s
-             ''',
-             (user_id,)
-         )
-    async def add_user(self,telegram_id,pin,acount_number,balance):
-        return await self.commit(
-                    '''
-                     INSERT INTO users(telegram_id,pin,acount_number,balance) VALUES(%s,%s,%s,%s)
-                    ''',
-                    (telegram_id,pin,acount_number,balance) 
-                )
-    
-    async def get_user_by_id(self,user_id):
-        return await self.fetchone( 
-                    "SELECT * FROM users WHERE user_id = %s",
-                    (user_id,)
-                )
-    
+        return result[0]
         
     # async def get_user_by_id(user_id):
     #     async with pool.connection() as conn:# یک کانکشن از پول میگیره و بعده برمیگردونه

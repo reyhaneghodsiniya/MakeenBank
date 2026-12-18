@@ -1,42 +1,54 @@
 class TransactionRepositories(BaseRepositories):
     def __init__(self,pool):
-        super().__init__(pool)
+        super().__init__(pool,Transactions,'transactions')
         
-    async def add_transaction (self,user_id, transaction_type,transaction_category,amount):
-     return await self.commit(
-         '''
-         INSERT INTO transaction (user_id, transaction_type,transaction_category,amount) VALUES (%s,%s,%s,%s)
-         ''',
-         (user_id, transaction_type,transaction_category,amount)
-     )
-    async def get_transacton_by_id(self,transaction_id):
-     return await self.fetchone(
-         '''
-            SELECT * FROM transaction WHERE transaction_id=%s
-         ''',
-         (transaction_id,)
-     )
-    async def get_user_transction(self,user_id):
-        return await self.fetchall(
-            '''
-                SELECT * FROM transactions
-            ''',
-            ()
+    async def add_transaction (self,data:dict,conn=None):
+        return await self.insert(data,'transaction',conn)
+        
+    async def get_transacton_by_id(self,transaction_id,conn=None):
+        conditions={'transaction_id':transaction_id}
+        return await self.get_by_attribute(conditions,conn)
+    
+    async def get_user_transacton_by_id(self,transaction_id,user_id,conn=None):
+        conditions={'transaction_id':transaction_id,'user_id':user_id}
+        return await self.get_by_attribute(conditions,conn)
+    
+    async def get_user_transactions(self,user_id,conn=None):
+        conditions={'user_id':user_id}
+        return await self.get_all_by_attribute(conditions,conn)
+    
+    async def get_all_transactions(self,conn=None):
+        return await self.get_table(conn)
+    
+    async def get_user_transactions_by_type(self,user_id,transaction_type,conn=None):
+        conditions={'user_id':user_id,'transaction_type':transaction_type}
+        return await self.get_all_by_attribute(conditions,conn)
+    
+    async def get_transaction_by_date_range(self,start_date,end_date,conn=None):
+        conditions={'start_date':start_date ,'end_date':end_date}
+        return await self.get_all_by_attribute(conditions,conn)
+    
+    async def get_user_transaction_by_date_range(self,user_id,start_date,end_date,conn=None):
+        conditions={'user_id':user_id,'start_date':start_date ,'end_date':end_date}
+        return await self.get_all_by_attribute(conditions,conn)
+    
+    async def get_user_transaction_count(self,user_id):
+        return await self.count('user_id',user_id)
+    
+    async def get_recent_transactions(self, user_id):
+        return await self.fetchall_model(
+            """
+                SELECT * FROM transactions WHERE user_id = %s
+                AND created_at >= NOW() - INTERVAL '1 month'
+                ORDER BY created_at DESC
+            """,
+            (user_id,)
         )
-    async def get_all_transaction():
-     pass
-    async def get_user_recent_transaction():
-      pass
-    async def get_user_transaction_by_type():
-     pass
-    async def get_user_transaction_by_min_amount():
-     pass
-    async def get_user_transaction_count():
-     pass
-    async def get_transaction_by_date_range():
-     pass
-    async def get_user_transaction_by_date_range():
-     pass
-
-
-# هر کدوم از اینا که نیاز به منطق دارن وارد ترنزاکشنسرویس میشن
+    async def recent_transactions(self):
+        return await self.fetchall_model(
+            '''
+                SELECT * FROM transaction WHERE created_at>= NOW()-INTERVAL '1 month'
+                ORDER BY created_at DESC
+            '''
+            
+        )
