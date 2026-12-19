@@ -123,3 +123,7 @@ class TransactionService(BaseServices):
     
     async def show_user_transaction_by_date_range(self,user_id,start_date,end_date,conn=None):
         return await self.transaction_repository.get_user_transaction_by_date_range(user_id,start_date,end_date,conn)
+    
+    async def show_user_transaction_by_id(self, user_id, transaction_id, conn=None):
+        """یک تراکنش را فقط در صورتی برمی‌گرداند که مال همین کاربر باشد."""
+        return await self.transaction_repository.get_user_transacton_by_id(transaction_id, user_id, conn)

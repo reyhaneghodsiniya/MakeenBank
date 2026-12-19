@@ -36,6 +36,7 @@ def history_menu():
         [KeyboardButton(messages.BUTTON_HISTORY_MONTH)],
         [KeyboardButton(messages.BUTTON_HISTORY_CUSTOM)],
         [KeyboardButton(messages.BUTTON_HISTORY_ALL)],
+        [KeyboardButton(messages.BUTTON_SEARCH_MY_TRANSACTION)],
         [KeyboardButton(messages.BUTTON_BACK)],
     ]
 

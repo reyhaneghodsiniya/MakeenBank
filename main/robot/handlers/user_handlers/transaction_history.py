@@ -8,7 +8,7 @@ from main.robot import messages
 from main.robot.handlers.auth import SESSION_KEY, check_authentication,current_menu
 from main.robot.handlers.cancel_handler import FLOW_KEY
 from main.robot.keyboards.user_menu import history_menu
-from main.robot.states import HISTORY_START_DATE, HISTORY_END_DATE
+from main.robot.states import HISTORY_START_DATE, HISTORY_END_DATE, USER_TRANSACTION_ID
 from main.robot.utils import format_transaction, send_lines, normalize_number
 
 
@@ -175,6 +175,44 @@ async def receive_history_end_date(
     await _send_history(update, transactions)
 
     return ConversationHandler.END
+
+
+USER_SEARCH_FLOW = "user_search_transaction"
+
+
+async def start_user_search(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """شروع جستجوی تراکنش با شماره."""
+    if not await check_authentication(update, context):
+        return ConversationHandler.END
+
+    context.user_data[FLOW_KEY] = USER_SEARCH_FLOW
+    await update.effective_message.reply_text(messages.ASK_TRANSACTION_ID)
+    return USER_TRANSACTION_ID
+
+
+async def receive_user_transaction_id(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """دریافت شماره تراکنش و نمایش آن (فقط اگر مال خود کاربر باشد)."""
+    if context.user_data.get(FLOW_KEY) != USER_SEARCH_FLOW:
+        return ConversationHandler.END
+    if not await check_authentication(update, context):
+        return ConversationHandler.END
+
+    raw = normalize_number(update.effective_message.text)
+    transaction = None
+    # ستون transaction_id از نوع INT است؛ عدد خیلی بزرگ را به دیتابیس نمی‌فرستیم
+    if raw.isdecimal() and len(raw) <= 9:
+        service = context.bot_data["transaction_service"]
+        user_id = context.user_data[SESSION_KEY]
+        transaction = await service.show_user_transaction_by_id(user_id, int(raw))
+
+    if transaction is None:
+        await update.effective_message.reply_text(messages.TRANSACTION_NOT_FOUND)
+        return USER_TRANSACTION_ID
+
+    context.user_data.pop(FLOW_KEY, None)
+    await update.effective_message.reply_text(format_transaction(transaction))
+    return ConversationHandler.END
+
 
 async def back_to_main_menu(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """بازگشت از منوی تاریخچه به منوی اصلی."""
