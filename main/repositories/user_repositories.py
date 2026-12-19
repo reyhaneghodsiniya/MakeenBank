@@ -17,16 +17,14 @@ class UserRepositories(BaseRepositories):
     
     async def update_balance(self, user_id, amount, conn=None):
         balance=await self.get_user_balance_for_update(user_id,conn)
-        new_balance={'balance':balance+amount}
-        await self.update('user_id'وuser_id,new_balance,conn)
+        new_balance=balance+amount
+        await self.update('balance',new_balance,{'user_id':user_id},conn)
         
     async def deactive_user(self,user_id,conn=None):
-        is_active={'is_active':False}
-        await self.update('user_id',user_id,is_active,conn)
+        await self.update('is_active',False,{'user_id':user_id},conn)
         
     async def active_user(self,user_id,conn=None):
-        is_active={'is_active':True}
-        await self.update('user_id',user_id,is_active,conn)
+        await self.update('is_active',True,{'user_id':user_id},conn)
         
     async def add_user(self, data: dict,conn=None):
         return await self.insert(data,'user_id', conn)

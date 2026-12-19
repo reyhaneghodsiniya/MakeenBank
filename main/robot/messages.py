@@ -34,11 +34,43 @@ INVALID_CATEGORY = "لطفاً یکی از گزینه‌های کیبورد را
 ASK_PAYMENT_AMOUNT = "مبلغ پرداخت را وارد کنید.\nبرای لغو /cancel را بزنید."
 PAYMENT_SUCCESS = "پرداخت انجام شد ✅\nموجودی جدید: {balance}"
 
-HISTORY_TITLE ="(تراکنش‌های یک ماه اخیر):"
+# دکمه‌های منوی تاریخچه تراکنش‌ها
+HISTORY_TITLE = "📜 تاریخچه تراکنش‌ها:"
+BUTTON_HISTORY_MONTH = "یک ماه اخیر"
+BUTTON_HISTORY_CUSTOM = "انتخاب بازه دلخواه"
+BUTTON_HISTORY_ALL = "همه تراکنش‌های من"
 NO_TRANSACTIONS = "تراکنشی ثبت نشده است."
+BUTTON_BACK = "🔙 بازگشت به منوی اصلی"
+BACK_TO_MENU = "به منوی اصلی بازگشتید."
+# پیام‌های انتخاب بازه زمانی تاریخچه
+ASK_HISTORY_START_DATE = (
+    "تاریخ شروع را وارد کنید.\n"
+    "فرمت تاریخ: YYYY-MM-DD\n"
+    "برای لغو /cancel را بزنید."
+)
+
+ASK_HISTORY_END_DATE = (
+    "تاریخ پایان را وارد کنید.\n"
+    "فرمت تاریخ: YYYY-MM-DD\n"
+    "برای لغو /cancel را بزنید."
+)
+
+INVALID_HISTORY_DATE = (
+    "فرمت تاریخ نامعتبر است. "
+    "تاریخ را به شکل YYYY-MM-DD وارد کنید."
+)
+
+INVALID_HISTORY_RANGE = (
+    "تاریخ پایان نمی‌تواند قبل از تاریخ شروع باشد. "
+    "دوباره تاریخ پایان را وارد کنید."
+)
 LOGGED_OUT = "از حساب خود خارج شدید. برای ورود دوباره /start را بزنید."
 USE_MENU = "متوجه نشدم. از دکمه‌های منو استفاده کنید یا /start را بزنید."
 
+BUTTON_SWITCH_USER = "👤 منوی کاربری"
+BUTTON_SWITCH_ADMIN = "🛠 منوی مدیریت"
+SWITCHED_TO_USER = "به منوی کاربری رفتید."
+SWITCHED_TO_ADMIN = "به منوی مدیریت رفتید."
 ACCESS_DENIED = "شما دسترسی ادمین ندارید."
 ASK_DEACTIVATE = "شماره حساب کاربری را که باید غیرفعال شود وارد کنید. /cancel برای لغو."
 ASK_ACTIVATE = "شماره حساب کاربری را که باید فعال شود وارد کنید. /cancel برای لغو."
@@ -78,6 +110,7 @@ MENU_BUTTONS = [
     BUTTON_BALANCE, BUTTON_DEPOSIT, BUTTON_WITHDRAW, BUTTON_TRANSFER, BUTTON_PAYMENT,
     BUTTON_HISTORY, BUTTON_LOGOUT, BUTTON_USERS, BUTTON_ALL_TRANSACTIONS,
     BUTTON_RECENT_TRANSACTIONS, BUTTON_SEARCH_TRANSACTION, BUTTON_ACTIVATE, BUTTON_DEACTIVATE,
+    BUTTON_HISTORY_MONTH, BUTTON_HISTORY_CUSTOM, BUTTON_HISTORY_ALL,BUTTON_BACK,BUTTON_SWITCH_USER, BUTTON_SWITCH_ADMIN,
 ]
 
 GENERIC_ERROR = "خطایی رخ داد. لطفاً دوباره تلاش کنید."
