@@ -6,7 +6,7 @@ from telegram.ext import ContextTypes, ConversationHandler
 from main.robot import messages
 from main.robot.handlers.auth import SESSION_KEY, check_authentication, current_menu
 from main.robot.handlers.cancel_handler import FLOW_KEY
-from main.robot.keyboards.user_menu import payment_menu
+from main.robot.keyboards.user_menu import payment_menu,back_only_menu
 from main.robot.states import PAYMENT_AMOUNT, PAYMENT_CATEGORY
 from main.robot.utils import parse_amount
 from main.service.transactionservice import InsufficientBalanceError
@@ -36,7 +36,7 @@ async def receive_payment_category(update: Update, context: ContextTypes.DEFAULT
         return PAYMENT_CATEGORY
 
     context.user_data["payment_category"] = category
-    await update.message.reply_text(messages.ASK_PAYMENT_AMOUNT, reply_markup=current_menu(context))
+    await update.message.reply_text(messages.ASK_PAYMENT_AMOUNT, reply_markup=back_only_menu())
     return PAYMENT_AMOUNT
 
 
@@ -67,5 +67,8 @@ async def receive_payment_amount(update: Update, context: ContextTypes.DEFAULT_T
 
     context.user_data.pop(FLOW_KEY, None)
     balance = await user_service.show_balance(user_id)
-    await update.message.reply_text(messages.PAYMENT_SUCCESS.format(balance=f"{balance:,.2f}"))
+    await update.message.reply_text(
+        messages.PAYMENT_SUCCESS.format(balance=f"{balance:,.2f}"),
+        reply_markup=current_menu(context),
+    )
     return ConversationHandler.END

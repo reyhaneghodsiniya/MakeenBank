@@ -9,7 +9,6 @@ def user_menu(with_admin_switch=False):
         [KeyboardButton(messages.BUTTON_DEPOSIT), KeyboardButton(messages.BUTTON_WITHDRAW)],
         [KeyboardButton(messages.BUTTON_TRANSFER), KeyboardButton(messages.BUTTON_PAYMENT)],
         [KeyboardButton(messages.BUTTON_HISTORY)],
-        [KeyboardButton(messages.BUTTON_LOGOUT)],
     ]
 
     if with_admin_switch:
@@ -25,8 +24,12 @@ def user_menu(with_admin_switch=False):
 
 def payment_menu():
     keyboard = [[KeyboardButton(title)] for title in messages.PAYMENT_CATEGORIES.values()]
+    keyboard.append([KeyboardButton(messages.BUTTON_BACK)])
     return ReplyKeyboardMarkup(keyboard, resize_keyboard=True)
 
+def back_only_menu():
+    """کیبوردی که فقط دکمه بازگشت دارد (وقتی ربات منتظر مبلغ است)."""
+    return ReplyKeyboardMarkup([[KeyboardButton(messages.BUTTON_BACK)]], resize_keyboard=True)
 
 def history_menu():
     keyboard = [
