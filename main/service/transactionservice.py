@@ -115,7 +115,6 @@ class TransactionService(BaseServices):
         return await self.transaction_repository.get_transaction_by_date_range(start_date,end_date,conn)
 
     async def show_user_transactions(self, user_id,conn=None):
-        """تراکنش‌های یک ماه اخیر خود کاربر."""
         return await self.transaction_repository.get_recent_transactions(user_id,conn)
     
     async def show_user_all_transactions(self,user_id,conn=None):
@@ -123,3 +122,6 @@ class TransactionService(BaseServices):
     
     async def show_user_transaction_by_date_range(self,user_id,start_date,end_date,conn=None):
         return await self.transaction_repository.get_user_transaction_by_date_range(user_id,start_date,end_date,conn)
+    
+    async def show_user_transaction_by_id(self, user_id, transaction_id, conn=None):
+        return await self.transaction_repository.get_user_transacton_by_id(transaction_id, user_id, conn)
