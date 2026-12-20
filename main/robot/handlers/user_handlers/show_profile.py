@@ -15,18 +15,21 @@ async def show_profile(update: Update, context: ContextTypes.DEFAULT_TYPE):
     context.user_data.pop(FLOW_KEY, None)
 
     user_service = context.bot_data["user_service"]
-    profile = await user_service.show_profile(context.user_data[SESSION_KEY])
+    rows = await user_service.show_profile(context.user_data[SESSION_KEY])
 
-    if profile is None:
+    if not rows:
         await update.message.reply_text(messages.GENERIC_ERROR)
         return ConversationHandler.END
 
+    # ترتیب ستون‌ها همان ترتیب get_profile در user_repositories است
+    account_number, balance, created_at = rows[0]
+
     await update.message.reply_text(
         messages.PROFILE.format(
-            account_number=profile["account_number"],
-            balance=f"{profile['balance']:,.2f}",
-            created_at=f"{profile['created_at']:%Y-%m-%d %H:%M}",
+            account_number=account_number,
+            balance=f"{balance:,.2f}",
+            created_at=f"{created_at:%Y-%m-%d %H:%M}",
         ),
-         reply_markup=current_menu(context),
+        reply_markup=current_menu(context),
     )
     return ConversationHandler.END
