@@ -110,7 +110,6 @@ class BaseRepositories:
             INSERT INTO {self.table} ({columns})
             VALUES ({a})
         '''
-
         if attribute:
             query += f' RETURNING {attribute}'
 
