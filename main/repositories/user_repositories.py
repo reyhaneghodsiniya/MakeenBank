@@ -71,7 +71,7 @@ class UserRepositories(BaseRepositories):
         return result[0]
     
     async def get_profile(self, user_id, conn=None):
-        return await self.get_columns_by_attribute(['account_number', 'balance', 'created_at'],'user_id',user_id,conn=conn)
+        return await self.get_columns_by_attribute(['account_number', 'balance', 'created_at','email'],'user_id',user_id,conn=conn)
     
     async def get_user_email(self, user_id, conn=None):
         user = await self.get_user_by_id(user_id, conn=conn)
