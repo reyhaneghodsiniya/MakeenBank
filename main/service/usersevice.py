@@ -37,7 +37,7 @@ class UserService(BaseServices):
             async with self.get_connection_and_transaction() as conn:
                 if await self.user_repository.get_user_by_telegram_id(telegram_id, conn) is not None:
                     raise ValueError("Already registered.")
-                if await self.user_repository.get_by_attribute("email",email,conn):
+                if await self.user_repository.get_by_attribute({"email":email},conn):
                     raise EmailAlreadyUsedError("email already used")
                 while True:
                     account_number=''.join(secrets.choice('0123456789') for _ in range(10))
