@@ -26,7 +26,7 @@ from main.robot.handlers.admin_handlers.show_transaction import (
 from main.robot.handlers.admin_handlers.show_users import show_users
 from main.robot.handlers.cancel_handler import cancel_handler, logout_handler
 from main.robot.handlers.error_handler import error_handler
-from main.robot.handlers.login_handler import receive_login_pin
+from main.robot.handlers.login_handler import receive_register_email,receive_login_pin
 from main.robot.handlers.register_handler import receive_register_pin
 from main.robot.handlers.start_handler import start_handler
 from main.robot.handlers.unknown_handler import unknown_handler
@@ -65,6 +65,7 @@ from main.robot.states import (
     LOGIN_PIN,
     PAYMENT_AMOUNT,
     PAYMENT_CATEGORY,
+    REGISTER_EMAIL,
     REGISTER_PIN,
     TRANSFER_ACCOUNT,
     TRANSFER_AMOUNT,
@@ -73,6 +74,7 @@ from main.robot.states import (
     HISTORY_END_DATE,
     USER_TRANSACTION_ID,
 )
+from main.service.emailservice import EmailService
 from main.service.transactionservice import TransactionService
 from main.service.usersevice import UserService
 
@@ -107,6 +109,8 @@ def build_application() -> Application:
 
     user_repository = UserRepositories(pool)
     transaction_repository = TransactionRepositories(pool)
+    # سرویس ایمیل را یک‌بار می‌سازیم و به سرویس‌هایی که ایمیل می‌فرستند می‌دهیم
+    email_service = EmailService()
 
     request = HTTPXRequest(
     connect_timeout=30,
@@ -125,9 +129,9 @@ def build_application() -> Application:
     )
 
     # سرویس‌ها یک‌بار ساخته می‌شوند و handlerها از bot_data آن‌ها را برمی‌دارند
-    application.bot_data["user_service"] = UserService(pool, user_repository)
+    application.bot_data["user_service"] = UserService(pool, user_repository, email_service)
     application.bot_data["transaction_service"] = TransactionService(
-        pool, user_repository, transaction_repository
+        pool, user_repository, transaction_repository, email_service
     )
 
     # ربات بانکی فقط در چت خصوصی کار می‌کند، نه در گروه.
@@ -141,6 +145,9 @@ def build_application() -> Application:
         states={
             LOGIN_PIN: [
                 MessageHandler(private & filters.TEXT & ~filters.COMMAND, receive_login_pin)
+            ],
+            REGISTER_EMAIL: [
+                MessageHandler(private & filters.TEXT & ~filters.COMMAND, receive_register_email)
             ],
             REGISTER_PIN: [
                 MessageHandler(private & filters.TEXT & ~filters.COMMAND, receive_register_pin)

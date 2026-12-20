@@ -19,3 +19,4 @@ ADMIN_TRANSACTION_ID = 10  # منتظر شماره تراکنش
 HISTORY_START_DATE = 11  # منتظر تاریخ شروع
 HISTORY_END_DATE = 12    # منتظر تاریخ پایان
 USER_TRANSACTION_ID = 13  # منتظر شماره تراکنش (جستجوی کاربر)
+REGISTER_EMAIL = 14  # منتظر ایمیل برای ثبت‌نام
