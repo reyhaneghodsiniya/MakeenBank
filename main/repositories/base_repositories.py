@@ -77,7 +77,7 @@ class BaseRepositories:
         )
     async def get_columns_by_attribute(self, columns, attribute, value, conn=None):
         columns = ', '.join(columns)
-        return await self.fetchall_model(
+        return await self.fetchall(
             f'''
                 SELECT {columns}
                 FROM {self.table}
