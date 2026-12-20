@@ -74,7 +74,10 @@ class TransactionService(BaseServices):
         if receiver.user_id == user_id:
             raise SelfTransferError("You cannot transfer money to your own account.")
         return receiver
+<<<<<<< HEAD
              
+=======
+>>>>>>> origin/interface
     #deadlock    
     async def transfer(self, user_id, account_number, amount,
         transaction_category=None, conn=None):
@@ -88,6 +91,10 @@ class TransactionService(BaseServices):
             await self.user_repository.get_user_balance_for_update(id, conn=conn)
         await self.withdraw(user_id, amount, transaction_category, conn=conn)
         await self.deposit(receiver_id, amount, transaction_category, conn=conn)
+<<<<<<< HEAD
+=======
+        
+>>>>>>> origin/interface
                 
     async def payment(self, user_id, amount, transaction_category):
         self._validate_amount(amount)
