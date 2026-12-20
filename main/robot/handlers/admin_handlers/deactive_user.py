@@ -1,4 +1,7 @@
-from telegram import Update
+import logging
+
+from telegram import ReplyKeyboardRemove,Update
+from telegram.error import TelegramError
 from telegram.ext import ContextTypes, ConversationHandler
 
 from main.robot import messages
@@ -9,6 +12,25 @@ from main.robot.states import ADMIN_DEACTIVATE
 from main.robot.utils import normalize_number
 
 FLOW_NAME = "deactivate"
+
+logger = logging.getLogger(__name__)
+
+
+async def force_logout(context: ContextTypes.DEFAULT_TYPE, target):
+    """کاربر غیرفعال‌شده را همان لحظه از حسابش خارج می‌کند (بدون اینکه خودش پیامی بدهد)."""
+    # ۱) نشست او را پاک می‌کنیم؛ با .clear() همان دیکشنری جایگزین نمی‌شود، پس هندلرها هم می‌بینند
+    context.application.user_data[target.telegram_id].clear()
+
+    # ۲) به او خبر می‌دهیم و منوی بانکی را از صفحه‌اش برمی‌داریم
+    try:
+        await context.bot.send_message(
+            chat_id=target.telegram_id,
+            text=messages.ACCOUNT_DEACTIVATED_NOW,
+            reply_markup=ReplyKeyboardRemove(),
+        )
+    except TelegramError:
+        # مثلاً کاربر ربات را بلاک کرده؛ نشستش پاک شده و همین کافی است
+        logger.warning("Could not notify deactivated user %s", target.user_id)
 
 
 async def start_deactivate(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -41,6 +63,7 @@ async def receive_deactivate_account(update: Update, context: ContextTypes.DEFAU
     except ValueError:
         await update.message.reply_text(messages.USER_NOT_FOUND)
         return ADMIN_DEACTIVATE
+    await force_logout(context, target)   
     context.user_data.pop(FLOW_KEY, None)
     await update.message.reply_text(messages.USER_DEACTIVATED)
     return ConversationHandler.END

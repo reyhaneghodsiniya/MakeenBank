@@ -6,6 +6,7 @@ NOT_REGISTERED = "شما هنوز حساب ندارید. برای ساخت حس�
 REGISTER_SUCCESS = "حساب شما ساخته شد ✅\nشماره حساب: {account_number}\nشما وارد حساب خود شده‌اید."
 ALREADY_REGISTERED = "این حساب قبلاً ثبت‌نام شده است. برای ورود /start را بزنید."
 ACCOUNT_INACTIVE = "حساب شما غیرفعال است. لطفاً با پشتیبانی تماس بگیرید."
+ACCOUNT_DEACTIVATED_NOW = "حساب شما توسط مدیر غیرفعال شد و از حساب خارج شدید. برای اطلاعات بیشتر با پشتیبانی تماس بگیرید."
 ASK_PIN = "برای ورود، PIN خود را وارد کنید."
 LOGIN_REQUIRED = "ابتدا وارد حساب خود شوید. برای شروع /start را بزنید."
 LOGIN_SUCCESS = "ورود موفق بود ✅"
@@ -38,9 +39,16 @@ PAYMENT_SUCCESS = "پرداخت انجام شد ✅\nموجودی جدید: {bal
 HISTORY_TITLE = "📜 تاریخچه تراکنش‌ها:"
 BUTTON_HISTORY_MONTH = "یک ماه اخیر"
 BUTTON_HISTORY_CUSTOM = "انتخاب بازه دلخواه"
+INVALID_HISTORY_DATE = (
+    "تاریخ نامعتبر است. تاریخ را میلادی و به شکل YYYY-MM-DD "
+    "(مثلاً 2026-12-19) و نه در آینده وارد کنید. دوباره وارد کنید."
+)
 BUTTON_HISTORY_ALL = "همه تراکنش‌های من"
 NO_TRANSACTIONS = "تراکنشی ثبت نشده است."
+BUTTON_SEARCH_MY_TRANSACTION = "جستجوی تراکنش با شماره"
+TRANSACTION_SEARCH_NEXT = "\n\nشماره تراکنش بعدی را وارد کنید، یا برای خروج «🔙 بازگشت به منوی اصلی» را بزنید."
 BUTTON_BACK = "🔙 بازگشت به منوی اصلی"
+BUTTON_BACK_PREVIOUS = "🔙 بازگشت به منوی قبلی"
 BACK_TO_MENU = "به منوی اصلی بازگشتید."
 # پیام‌های انتخاب بازه زمانی تاریخچه
 ASK_HISTORY_START_DATE = (
@@ -53,11 +61,6 @@ ASK_HISTORY_END_DATE = (
     "تاریخ پایان را وارد کنید.\n"
     "فرمت تاریخ: YYYY-MM-DD\n"
     "برای لغو /cancel را بزنید."
-)
-
-INVALID_HISTORY_DATE = (
-    "فرمت تاریخ نامعتبر است. "
-    "تاریخ را به شکل YYYY-MM-DD وارد کنید."
 )
 
 INVALID_HISTORY_RANGE = (
@@ -110,7 +113,7 @@ MENU_BUTTONS = [
     BUTTON_BALANCE, BUTTON_DEPOSIT, BUTTON_WITHDRAW, BUTTON_TRANSFER, BUTTON_PAYMENT,
     BUTTON_HISTORY, BUTTON_LOGOUT, BUTTON_USERS, BUTTON_ALL_TRANSACTIONS,
     BUTTON_RECENT_TRANSACTIONS, BUTTON_SEARCH_TRANSACTION, BUTTON_ACTIVATE, BUTTON_DEACTIVATE,
-    BUTTON_HISTORY_MONTH, BUTTON_HISTORY_CUSTOM, BUTTON_HISTORY_ALL,BUTTON_BACK,BUTTON_SWITCH_USER, BUTTON_SWITCH_ADMIN,
+    BUTTON_HISTORY_MONTH, BUTTON_HISTORY_CUSTOM, BUTTON_HISTORY_ALL,BUTTON_SEARCH_MY_TRANSACTION,BUTTON_BACK,BUTTON_BACK_PREVIOUS,BUTTON_SWITCH_USER, BUTTON_SWITCH_ADMIN,
 ]
 
 GENERIC_ERROR = "خطایی رخ داد. لطفاً دوباره تلاش کنید."

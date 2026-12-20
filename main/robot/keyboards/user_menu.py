@@ -9,7 +9,6 @@ def user_menu(with_admin_switch=False):
         [KeyboardButton(messages.BUTTON_DEPOSIT), KeyboardButton(messages.BUTTON_WITHDRAW)],
         [KeyboardButton(messages.BUTTON_TRANSFER), KeyboardButton(messages.BUTTON_PAYMENT)],
         [KeyboardButton(messages.BUTTON_HISTORY)],
-        [KeyboardButton(messages.BUTTON_LOGOUT)],
     ]
 
     if with_admin_switch:
@@ -25,14 +24,19 @@ def user_menu(with_admin_switch=False):
 
 def payment_menu():
     keyboard = [[KeyboardButton(title)] for title in messages.PAYMENT_CATEGORIES.values()]
+    keyboard.append([KeyboardButton(messages.BUTTON_BACK)])
     return ReplyKeyboardMarkup(keyboard, resize_keyboard=True)
 
+def payment_amount_menu():
+    """کیبورد مرحله وارد کردن مبلغ پرداخت: فقط «بازگشت به منوی قبلی»."""
+    return ReplyKeyboardMarkup([[KeyboardButton(messages.BUTTON_BACK_PREVIOUS)]], resize_keyboard=True)
 
 def history_menu():
     keyboard = [
         [KeyboardButton(messages.BUTTON_HISTORY_MONTH)],
         [KeyboardButton(messages.BUTTON_HISTORY_CUSTOM)],
         [KeyboardButton(messages.BUTTON_HISTORY_ALL)],
+        [KeyboardButton(messages.BUTTON_SEARCH_MY_TRANSACTION)],
         [KeyboardButton(messages.BUTTON_BACK)],
     ]
 

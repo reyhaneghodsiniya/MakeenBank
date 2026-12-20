@@ -32,6 +32,7 @@ from main.robot.handlers.start_handler import start_handler
 from main.robot.handlers.unknown_handler import unknown_handler
 from main.robot.handlers.user_handlers.deposit import receive_deposit_amount, start_deposit
 from main.robot.handlers.user_handlers.payment import (
+    back_to_payment_menu,
     receive_payment_amount,
     receive_payment_category,
     start_payment,
@@ -45,6 +46,8 @@ from main.robot.handlers.user_handlers.transaction_history import (
     receive_history_start_date,
     receive_history_end_date,
     back_to_main_menu,
+    start_user_search,
+    receive_user_transaction_id,
 )
 from main.robot.handlers.user_handlers.transfer import (
     receive_transfer_account,
@@ -67,6 +70,7 @@ from main.robot.states import (
     WITHDRAW_AMOUNT,
     HISTORY_START_DATE,
     HISTORY_END_DATE,
+    USER_TRANSACTION_ID,
 )
 from main.service.transactionservice import TransactionService
 from main.service.usersevice import UserService
@@ -165,6 +169,7 @@ def build_application() -> Application:
         ADMIN_TRANSACTION_ID: receive_transaction_id,
         HISTORY_START_DATE: receive_history_start_date,
         HISTORY_END_DATE: receive_history_end_date,
+        USER_TRANSACTION_ID: receive_user_transaction_id,
     }
     menu_conversation = ConversationHandler(
         entry_points=[
@@ -173,11 +178,13 @@ def build_application() -> Application:
             button(messages.BUTTON_WITHDRAW, start_withdraw),
             button(messages.BUTTON_TRANSFER, start_transfer),
             button(messages.BUTTON_PAYMENT, start_payment),
+            button(messages.BUTTON_BACK_PREVIOUS, back_to_payment_menu),
 
             button(messages.BUTTON_HISTORY, start_history),
             button(messages.BUTTON_HISTORY_MONTH, show_month_history),
             button(messages.BUTTON_HISTORY_CUSTOM, start_custom_history),
             button(messages.BUTTON_HISTORY_ALL, show_all_user_history),
+            button(messages.BUTTON_SEARCH_MY_TRANSACTION, start_user_search),
             button(messages.BUTTON_BACK, back_to_main_menu),
             button(messages.BUTTON_LOGOUT, logout_handler),
             button(messages.BUTTON_USERS, show_users),
