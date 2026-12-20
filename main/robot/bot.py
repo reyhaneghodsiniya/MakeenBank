@@ -38,6 +38,7 @@ from main.robot.handlers.user_handlers.payment import (
     start_payment,
 )
 from main.robot.handlers.user_handlers.show_balance import show_balance
+from main.robot.handlers.user_handlers.show_profile import show_profile
 from main.robot.handlers.user_handlers.transaction_history import (
     start_history,
     show_month_history,
@@ -174,6 +175,7 @@ def build_application() -> Application:
     menu_conversation = ConversationHandler(
         entry_points=[
             button(messages.BUTTON_BALANCE, show_balance),
+            button(messages.BUTTON_PROFILE, show_profile),
             button(messages.BUTTON_DEPOSIT, start_deposit),
             button(messages.BUTTON_WITHDRAW, start_withdraw),
             button(messages.BUTTON_TRANSFER, start_transfer),
