@@ -8,7 +8,7 @@ def user_menu(with_admin_switch=False):
         [KeyboardButton(messages.BUTTON_BALANCE),KeyboardButton(messages.BUTTON_PROFILE)],
         [KeyboardButton(messages.BUTTON_DEPOSIT), KeyboardButton(messages.BUTTON_WITHDRAW)],
         [KeyboardButton(messages.BUTTON_TRANSFER), KeyboardButton(messages.BUTTON_PAYMENT)],
-        [KeyboardButton(messages.BUTTON_HISTORY)],
+        [KeyboardButton(messages.BUTTON_HISTORY),KeyboardButton(messages.BUTTON_EXPENSE)],
     ]
 
     if with_admin_switch:
@@ -30,6 +30,13 @@ def payment_menu():
 def payment_amount_menu():
     """کیبورد مرحله وارد کردن مبلغ پرداخت: فقط «بازگشت به منوی قبلی»."""
     return ReplyKeyboardMarkup([[KeyboardButton(messages.BUTTON_BACK_PREVIOUS)]], resize_keyboard=True)
+
+def expense_menu():
+    """منوی دنگ. دکمه‌های اصلی آن در قدم‌های بعد اضافه می‌شوند."""
+    keyboard = [
+        [KeyboardButton(messages.BUTTON_BACK)],
+    ]
+    return ReplyKeyboardMarkup(keyboard, resize_keyboard=True)
 
 def history_menu():
     keyboard = [

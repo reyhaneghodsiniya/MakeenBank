@@ -12,6 +12,8 @@ from telegram.ext import (
 )
 
 from main.database.connection import pool
+from main.repositories.expenseparticipants_repository import ExpenseParticipantsRepository
+from main.repositories.shared_expanse_repository import SharedExpensesRepository
 from main.repositories.transaction_repositories import TransactionRepositories
 from main.repositories.user_repositories import UserRepositories
 from main.robot.handlers.admin_handlers.common import switch_to_admin_menu, switch_to_user_menu
@@ -26,11 +28,12 @@ from main.robot.handlers.admin_handlers.show_transaction import (
 from main.robot.handlers.admin_handlers.show_users import show_users
 from main.robot.handlers.cancel_handler import cancel_handler, logout_handler
 from main.robot.handlers.error_handler import error_handler
-from main.robot.handlers.login_handler import receive_register_email,receive_login_pin
-from main.robot.handlers.register_handler import receive_register_pin
+from main.robot.handlers.login_handler import receive_login_pin
+from main.robot.handlers.register_handler import receive_register_email,receive_register_pin
 from main.robot.handlers.start_handler import start_handler
 from main.robot.handlers.unknown_handler import unknown_handler
 from main.robot.handlers.user_handlers.deposit import receive_deposit_amount, start_deposit
+from main.robot.handlers.user_handlers.expense import start_expense
 from main.robot.handlers.user_handlers.payment import (
     back_to_payment_menu,
     receive_payment_amount,
@@ -75,6 +78,7 @@ from main.robot.states import (
     USER_TRANSACTION_ID,
 )
 from main.service.emailservice import EmailService
+from main.service.sharedexpenseservice import ExpenseService
 from main.service.transactionservice import TransactionService
 from main.service.usersevice import UserService
 
@@ -109,6 +113,8 @@ def build_application() -> Application:
 
     user_repository = UserRepositories(pool)
     transaction_repository = TransactionRepositories(pool)
+    shared_expense_repository = SharedExpensesRepository(pool)
+    expense_participant_repository = ExpenseParticipantsRepository(pool)
     # سرویس ایمیل را یک‌بار می‌سازیم و به سرویس‌هایی که ایمیل می‌فرستند می‌دهیم
     email_service = EmailService()
 
@@ -129,11 +135,21 @@ def build_application() -> Application:
     )
 
     # سرویس‌ها یک‌بار ساخته می‌شوند و handlerها از bot_data آن‌ها را برمی‌دارند
-    application.bot_data["user_service"] = UserService(pool, user_repository, email_service)
-    application.bot_data["transaction_service"] = TransactionService(
+    user_service = UserService(pool, user_repository, email_service)
+    transaction_service = TransactionService(
         pool, user_repository, transaction_repository, email_service
     )
-
+    application.bot_data["user_service"] = user_service
+    application.bot_data["transaction_service"] = transaction_service
+    # سرویس دنگ از همان transaction_service استفاده می‌کند (برداشت و انتقال پول)
+    application.bot_data["expense_service"] = ExpenseService(
+        pool,
+        shared_expense_repository,
+        expense_participant_repository,
+        transaction_service,
+        user_repository,
+        email_service,
+    )
     # ربات بانکی فقط در چت خصوصی کار می‌کند، نه در گروه.
     # UpdateType.MESSAGE یعنی پیام‌های «ویرایش‌شده» نادیده گرفته شوند (تا ویرایش مبلغ، عملیات را تکرار نکند)
     private = filters.ChatType.PRIVATE & filters.UpdateType.MESSAGE
@@ -190,6 +206,7 @@ def build_application() -> Application:
             button(messages.BUTTON_BACK_PREVIOUS, back_to_payment_menu),
 
             button(messages.BUTTON_HISTORY, start_history),
+            button(messages.BUTTON_EXPENSE, start_expense),
             button(messages.BUTTON_HISTORY_MONTH, show_month_history),
             button(messages.BUTTON_HISTORY_CUSTOM, start_custom_history),
             button(messages.BUTTON_HISTORY_ALL, show_all_user_history),
