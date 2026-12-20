@@ -22,10 +22,11 @@ VALID_PAYMENT_CATEGORIES = {
 }
 class TransactionService(BaseServices):
 
-    def __init__(self, pool, user_repository, transaction_repository):
+    def __init__(self, pool, user_repository, transaction_repository,email_service):
         super().__init__(pool)
         self.user_repository = user_repository 
         self.transaction_repository = transaction_repository
+        self.email_service = email_service
 
     def _validate_amount(self, amount):
         if amount <= 0:
@@ -56,6 +57,16 @@ class TransactionService(BaseServices):
         else:
             async with self.get_connection_and_transaction() as conn:
                 await self._change_balance(user_id, amount, "deposit",transaction_category, conn)
+            email = await self.user_repository.get_user_email(user_id)
+            if email:
+                try:
+                    await self.email_service.send_email(
+                        email,
+                        "Deposit Notification",
+                        f"An amount of {amount} has been deposited into your account."
+                    )
+                except Exception:
+                    pass
                 
     async def withdraw(self, user_id, amount,transaction_category=None, conn=None):
         self._validate_amount(amount)
@@ -66,7 +77,17 @@ class TransactionService(BaseServices):
             async with self.get_connection_and_transaction() as conn:
                 await self._check_balance(user_id, amount, conn)
                 await self._change_balance(user_id, amount, "withdraw", transaction_category ,conn)
-                
+            email = await self.user_repository.get_user_email(user_id)
+            if email:
+                try:
+                    await self.email_service.send_email(
+                        email,
+                        "Withdrawal Notification",
+                        f"An amount of {amount} has been withdrawn from your account."
+                    )
+                except Exception:
+                    pass
+                    
     async def find_receiver(self, user_id, account_number, conn=None):
         receiver = await self.user_repository.get_user_by_accountnumber(account_number, conn=conn)
         if receiver is None or not receiver.is_active:
@@ -80,7 +101,28 @@ class TransactionService(BaseServices):
         self._validate_amount(amount)
         if conn is None:
             async with self.get_connection_and_transaction() as conn:
-                return await self.transfer(user_id, account_number, amount,transaction_category, conn=conn)
+                await self.transfer(user_id, account_number, amount,transaction_category, conn=conn)
+            sender_email = await self.user_repository.get_user_email(user_id)
+            receiver_email = await self.user_repository.get_user_email(receiver_id)
+            if sender_email:
+                try:
+                    await self.email_service.send_email(
+                        sender_email,
+                        "Transfer Notification",
+                        f"An amount of {amount} has been transferred from your account."
+                    )
+                except Exception:
+                    pass
+            if receiver_email:
+                try:
+                    await self.email_service.send_email(
+                        receiver_email,
+                        "Transfer Notification",
+                        f"An amount of {amount} has been transferred to your account."
+                    )   
+                except Exception:
+                    pass
+            return
         receiver = await self.find_receiver(user_id, account_number, conn)
         receiver_id = receiver.user_id
         for id in sorted([user_id, receiver_id]):
@@ -96,7 +138,17 @@ class TransactionService(BaseServices):
         async with self.get_connection_and_transaction() as conn:
                 await self._check_balance(user_id, amount, conn)
                 await self._change_balance(user_id,amount,"payment",transaction_category,conn)
-                
+        email = await self.user_repository.get_user_email(user_id)
+        if email:
+            try:
+                await self.email_service.send_email(
+                    email,
+                    "Payment Notification",
+                    f"Payment of {amount} for {transaction_category} was successful."
+                )
+            except Exception:
+                pass
+                    
     async def search_transaction(self,admin_id,transaction_id,conn=None):
         await self.check_admin(admin_id,conn)
         return await self.transaction_repository.get_transacton_by_id(transaction_id,conn)

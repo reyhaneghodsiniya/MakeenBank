@@ -7,9 +7,10 @@ from main.service.baseservice import BaseServices
 from main.utils.validators import normalize_pin
 
 class UserService(BaseServices):
-    def __init__(self,pool,user_repository):
+    def __init__(self,pool,user_repository,email_service):
         super().__init__(pool)
         self.user_repository=user_repository
+        self.email_service = email_service
 
     async def check_user_for_login(self, telegram_id):
         user = await self.user_repository.get_user_by_telegram_id(telegram_id)
@@ -67,10 +68,31 @@ class UserService(BaseServices):
         await self.check_admin(admin_id)
         await self.attribute_exists(user_id, self.user_repository)
         await self.user_repository.deactive_user(user_id)
+        email = await self.user_repository.get_user_email(user_id)
+        if email:
+            try:
+                await self.email_service.send_email(
+                    email,
+                    "Account Deactivated",
+                    "Your MakeenBank account has been deactivated."
+                )
+            except Exception:
+                pass
+            
     async def active_user(self,admin_id,user_id):
         await self.check_admin(admin_id)
         await self.attribute_exists(user_id, self.user_repository)
         await self.user_repository.active_user(user_id)
+        email = await self.user_repository.get_user_email(user_id)
+        if email:
+            try:
+                await self.email_service.send_email(
+                    email,
+                    "Account Activated",
+                    "Your MakeenBank account has been activated."
+                )
+            except Exception as error:
+                pass
     
     async def show_users(self, admin_id):
         await self.check_admin(admin_id)
