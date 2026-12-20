@@ -27,9 +27,9 @@ def payment_menu():
     keyboard.append([KeyboardButton(messages.BUTTON_BACK)])
     return ReplyKeyboardMarkup(keyboard, resize_keyboard=True)
 
-def back_only_menu():
-    """کیبوردی که فقط دکمه بازگشت دارد (وقتی ربات منتظر مبلغ است)."""
-    return ReplyKeyboardMarkup([[KeyboardButton(messages.BUTTON_BACK)]], resize_keyboard=True)
+def payment_amount_menu():
+    """کیبورد مرحله وارد کردن مبلغ پرداخت: فقط «بازگشت به منوی قبلی»."""
+    return ReplyKeyboardMarkup([[KeyboardButton(messages.BUTTON_BACK_PREVIOUS)]], resize_keyboard=True)
 
 def history_menu():
     keyboard = [

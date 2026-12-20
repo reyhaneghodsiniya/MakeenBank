@@ -6,7 +6,7 @@ from telegram.ext import ContextTypes, ConversationHandler
 from main.robot import messages
 from main.robot.handlers.auth import SESSION_KEY, check_authentication, current_menu
 from main.robot.handlers.cancel_handler import FLOW_KEY
-from main.robot.keyboards.user_menu import payment_menu,back_only_menu
+from main.robot.keyboards.user_menu import payment_menu,payment_amount_menu
 from main.robot.states import PAYMENT_AMOUNT, PAYMENT_CATEGORY
 from main.robot.utils import parse_amount
 from main.service.transactionservice import InsufficientBalanceError
@@ -36,7 +36,7 @@ async def receive_payment_category(update: Update, context: ContextTypes.DEFAULT
         return PAYMENT_CATEGORY
 
     context.user_data["payment_category"] = category
-    await update.message.reply_text(messages.ASK_PAYMENT_AMOUNT, reply_markup=back_only_menu())
+    await update.message.reply_text(messages.ASK_PAYMENT_AMOUNT, reply_markup=payment_amount_menu())
     return PAYMENT_AMOUNT
 
 
@@ -72,3 +72,18 @@ async def receive_payment_amount(update: Update, context: ContextTypes.DEFAULT_T
         reply_markup=current_menu(context),
     )
     return ConversationHandler.END
+
+async def back_to_payment_menu(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """از مرحله مبلغ به منوی نوع پرداخت برمی‌گردد (نه به منوی اصلی)."""
+    if not await check_authentication(update, context):
+        return ConversationHandler.END
+
+    if context.user_data.get(FLOW_KEY) != FLOW_NAME:
+        # این دکمه از یک صفحه قدیمی مانده؛ کاربر را به منوی اصلی می‌بریم
+        context.user_data.pop(FLOW_KEY, None)
+        await update.message.reply_text(messages.BACK_TO_MENU, reply_markup=current_menu(context))
+        return ConversationHandler.END
+
+    context.user_data.pop("payment_category", None)
+    await update.message.reply_text(messages.ASK_PAYMENT_CATEGORY, reply_markup=payment_menu())
+    return PAYMENT_CATEGORY

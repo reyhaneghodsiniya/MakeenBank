@@ -32,6 +32,7 @@ from main.robot.handlers.start_handler import start_handler
 from main.robot.handlers.unknown_handler import unknown_handler
 from main.robot.handlers.user_handlers.deposit import receive_deposit_amount, start_deposit
 from main.robot.handlers.user_handlers.payment import (
+    back_to_payment_menu,
     receive_payment_amount,
     receive_payment_category,
     start_payment,
@@ -177,6 +178,7 @@ def build_application() -> Application:
             button(messages.BUTTON_WITHDRAW, start_withdraw),
             button(messages.BUTTON_TRANSFER, start_transfer),
             button(messages.BUTTON_PAYMENT, start_payment),
+            button(messages.BUTTON_BACK_PREVIOUS, back_to_payment_menu),
 
             button(messages.BUTTON_HISTORY, start_history),
             button(messages.BUTTON_HISTORY_MONTH, show_month_history),
