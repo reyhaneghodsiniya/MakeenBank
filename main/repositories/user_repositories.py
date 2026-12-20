@@ -73,6 +73,10 @@ class UserRepositories(BaseRepositories):
     async def get_profile(self, user_id, conn=None):
         return await self.get_columns_by_attribute(['account_number', 'balance', 'created_at'],'user_id',user_id,conn=conn)
     
+    async def get_user_email(self, user_id, conn=None):
+        user = await self.get_user_by_id(user_id, conn=conn)
+        return user.email 
+
     # async def get_user_by_id(user_id):
     #     async with pool.connection() as conn:# یک کانکشن از پول میگیره و بعده برمیگردونه
     #         async with conn.cursor() as cursor:# ابزاریه برای کار با کویری

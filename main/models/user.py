@@ -1,5 +1,5 @@
 class User:
-    def __init__(self,user_id,telegram_id,pin,account_number,created_at,balance,role,is_active):
+    def __init__(self,user_id,telegram_id,pin,account_number,created_at,balance,role,is_active,email=None):
         self.user_id = user_id
         self.telegram_id = telegram_id
         self.pin = pin
@@ -8,3 +8,4 @@ class User:
         self.balance = balance
         self.role = role
         self.is_active = is_active
+        self.email = email

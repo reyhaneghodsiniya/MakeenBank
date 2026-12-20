@@ -17,6 +17,7 @@ CREATE TABLE users(
 	user_id SERIAL PRIMARY KEY,
 	telegram_id BIGINT UNIQUE NOT NULL, -- اعداد صحیح با محدوده خیلی بزرگ 
 	pin VARCHAR(60) NOT NULL,
+	email VARCHAR(254) UNIQUE,
 	account_number VARCHAR(16) UNIQUE NOT NULL,
 	created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,--NOW()
 	balance  NUMERIC(18,2)NOT NULL DEFAULT 0 CHECK(balance>=0), --اعداد اعشاری رو با دقت بالایی دخیره میک
