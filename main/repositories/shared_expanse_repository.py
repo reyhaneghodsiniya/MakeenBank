@@ -5,11 +5,11 @@ class SharedExpensesRepository(BaseRepositories):
     def __init__(self,pool):
         super().__init__(pool,SharedExpenses,'shared_expenses')
     async def add_shared_expense(self,data:dict,conn=None):
-       await self.insert(data,'expense_id',conn)
+       return await self.insert(data,'expense_id',conn)
 
     async def edit_total_amount(self,new_total_amount,expense_id,conn=None):
         data={'total_amount':new_total_amount}
-        await self.update({'expense_id':expense_id},data,conn)
+        await self.update('total_amount',new_total_amount,{'expense_id':expense_id},conn)
         
     async def delete_shared_expense(self,data,conn=None):
         await self.delete(data,conn)

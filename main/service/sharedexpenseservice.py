@@ -114,6 +114,8 @@ class ExpenseService(BaseServices):
             if 'add_user' in update:
                 for user in update['add_user']:
                     user_id, amount = next(iter(user.items()))
+                    if amount <= 0:
+                        raise ValueError("Participant amount must be greater than zero.")
                     result = await self.user_repository.user_exists(user_id,conn)
                     if not result:
                         raise ValueError("User does not exist in the bank.")
@@ -121,6 +123,7 @@ class ExpenseService(BaseServices):
                         raise ValueError("User is already a participant.")
                     new_user = {'user_id': user_id,'amount': amount,'expense_id': expense_id}
                     await self.expense_participant_repository.add_expense_participant( new_user, conn)
+                    participant.append(user_id)
             if 'remove_user' in update:
                 for user_id in update['remove_user']:
                     if user_id not in participant:
@@ -132,6 +135,8 @@ class ExpenseService(BaseServices):
             if 'update_users' in update:
                 for user in update['update_users']:
                     user_id, amount = next(iter(user.items()))
+                    if amount <= 0:
+                        raise ValueError("Participant amount must be greater than zero.")
                     if user_id not in participant:
                         raise ValueError("User is not a participant.")
                     await self.expense_participant_repository.update_expense_participant_by_amount(user_id, expense_id, amount,conn)
@@ -178,7 +183,7 @@ class ExpenseService(BaseServices):
                 result = await self.expense_participant_repository.attribute_exists(data, conn)
                 if not result:
                     raise ValueError("Expense not found.")
-                return await self.get_participants_by_expense_id(expense_id,conn)
+                return await self.expense_participant_repository.get_participants_by_expense_id(expense_id,conn)
     
     async def show_user_expense_id(self,user_id,conn=None):
         results=await self.expense_participant_repository.get_expense_by_user_id(user_id,conn)
@@ -189,7 +194,7 @@ class ExpenseService(BaseServices):
         return expenses
     
     async def show_expense_by_id(self,expense_id,conn=None):
-        await self.expense_repository.get_expense_by_id(expense_id,conn) # اینستنس میده 
+        return await self.expense_repository.get_expense_by_id(expense_id,conn) # اینستنس میده 
 
     async def participant_paid(self,expense_id,user_id):
         async with self.get_connection_and_transaction() as conn :
@@ -205,7 +210,7 @@ class ExpenseService(BaseServices):
                 raise ValueError("This expense has already been paid.")
             expense=await self.expense_repository.get_expense_by_id(expense_id,conn)
             creator= await self.user_repository.get_user_by_id(expense.creator_id,conn)
-            await self.transaction_service.transfer(user_id,creator.account_number,user.amount,conn)
+            await self.transaction_service.transfer(user_id,creator.account_number,user.amount,None,conn)
             await self.expense_participant_repository.update_participant_paid_status(user_id, expense_id,conn)
         try:
             email = await self.user_repository.get_user_email(user_id)
