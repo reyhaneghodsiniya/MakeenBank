@@ -199,7 +199,7 @@ class ExpenseService(BaseServices):
             data = {'user_id':user_id,'expense_id': expense_id}
             result = await self.expense_participant_repository.attribute_exists(data, conn) # for update
             if not result:
-                raise ValueError("Expense not found.")
+                raise ValueError("You are not a participant in this expense.")
             user=await self.expense_participant_repository.get_user_expense_by_id(user_id,expense_id,conn)
             if user.is_paid:
                 raise ValueError("This expense has already been paid.")
