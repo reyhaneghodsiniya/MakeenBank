@@ -2,12 +2,13 @@ from main.service.baseservice import BaseServices
 from decimal import Decimal
 
 class ExpenseService(BaseServices):
-    def __init__(self,pool, shared_expense_repository,expense_participant_repository,transaction_service,user_repository):
+    def __init__(self,pool, shared_expense_repository,expense_participant_repository,transaction_service,user_repository,email_service):
         super().__init__(pool)
         self.expense_repository = shared_expense_repository
         self.expense_participant_repository = expense_participant_repository
         self.transaction_service = transaction_service
         self.user_repository=user_repository
+        self.email_service = email_service
         
     async def create_expense(self,creator_id,total_amount,users:list[dict]):
         if not any(user['user_id'] == creator_id for user in users):
@@ -21,6 +22,19 @@ class ExpenseService(BaseServices):
                 participant = {**user, 'expense_id': expense_id} # اگه رول بک شد به هر دلیلی دیکشنری یوزر تغییر نکنه
                 await self.expense_participant_repository.add_expense_participant(participant,conn)
             await self.expense_participant_repository.update_participant_paid_status(creator_id,expense_id,conn)
+        for user in users:
+            try:
+                email = await self.user_repository.get_user_email(user['user_id'])
+
+                if email:
+                    await self.email_service.send_email(
+                        email,
+                        "Shared Expense Created",
+                        f"A shared expense has been created. "
+                        f"Your share is {user['amount']}."
+                    )
+            except Exception:
+                pass
             return expense_id
 
 
@@ -59,10 +73,21 @@ class ExpenseService(BaseServices):
         async with self.get_connection_and_transaction() as conn:
             await self.validate_expense_update(creator_id,expense_id,conn )
             expense = await self.expense_repository.get_expense_by_id(expense_id,conn)
+            participants = await self.expense_participant_repository.get_participants_by_expense_id( expense_id, conn)
             await self.transaction_service.deposit(creator_id,expense.total_amount,conn=conn)
             data = {'creator_id': creator_id,'expense_id': expense_id}
             await self.expense_repository.delete_shared_expense(data,conn=conn)
-    
+        for user_id in participants:
+            try:
+                email = await self.user_repository.get_user_email(user_id)
+                await self.email_service.send_email(
+                    email,
+                    "Shared Expense Deleted",
+                    f"Shared expense {expense_id} has been deleted."
+                )
+            except Exception:
+                pass
+            
     async def validate_expense(self,expense_id, conn=None):
         expense=await self.expense_repository.get_expense_by_id(expense_id,conn)
         participants = await self.expense_participant_repository.get_participant_objects_by_expense_id(expense_id, conn)
@@ -74,7 +99,7 @@ class ExpenseService(BaseServices):
         async with self.get_connection_and_transaction() as conn:
             await self.validate_expense_update(creator_id,expense_id,conn)
             participant = await self.expense_participant_repository.get_participants_by_expense_id(expense_id, conn)
-            
+            old_participants = await self.expense_participant_repository.get_participant_objects_by_expense_id(expense_id, conn)
             if 'total_amount' in update:
                 expense = await self.expense_repository.get_expense_by_id(expense_id, conn)
                 old_amount = expense.total_amount
@@ -111,7 +136,41 @@ class ExpenseService(BaseServices):
                         raise ValueError("User is not a participant.")
                     await self.expense_participant_repository.update_expense_participant_by_amount(user_id, expense_id, amount,conn)
             await self.validate_expense(expense_id, conn)
+            new_participants = await self.expense_participant_repository.get_participant_objects_by_expense_id(expense_id, conn)
+        await self.send_update_expense_emails(creator_id,expense_id,old_participants,new_participants,difference)
+
 # {'add_user':[{12:3000},{13,14000}],"total_amount":20000,'remove_user':[2,3,0000]}
+
+    async def send_update_expense_emails(self, creator_id, expense_id,old_participants, new_participants, difference):
+        old_users = {user.user_id: user.amount for user in old_participants}
+        new_users = {user.user_id: user.amount for user in new_participants}
+        users_to_notify = set(old_users) | set(new_users)
+        users_to_notify.add(creator_id)
+        for user_id in users_to_notify:
+            if user_id == creator_id:
+                subject = "Shared Expense Updated"
+                if difference > 0:
+                    message = f"Shared expense {expense_id} updated. {difference} withdrawn from your account."
+                elif difference < 0:
+                    message = f"Shared expense {expense_id} updated. {abs(difference)} deposited to your account."
+                else:
+                    message = f"Shared expense {expense_id} updated."
+            elif user_id not in old_users:
+                subject = "Added to Shared Expense"
+                message = f"You were added to expense {expense_id}. Your share: {new_users[user_id]}"
+            elif user_id not in new_users:
+                subject = "Removed from Shared Expense"
+                message = f"You were removed from expense {expense_id}."
+            else:
+                subject = "Shared Expense Updated"
+                message = f"Expense {expense_id} updated. Your new share: {new_users[user_id]}"
+            try:
+                email = await self.user_repository.get_user_email(user_id)
+                await self.email_service.send_email(
+                    email, subject, message
+                )
+            except Exception:
+                pass
 
     async def show_participants_expense(self,user_id,expense_id):
             async with self.get_connection_and_transaction() as conn:
