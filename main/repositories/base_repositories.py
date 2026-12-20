@@ -75,6 +75,18 @@ class BaseRepositories:
         values,
         conn=conn
         )
+    async def get_columns_by_attribute(self, columns, attribute, value, conn=None):
+        columns = ', '.join(columns)
+        return await self.fetchall_model(
+            f'''
+                SELECT {columns}
+                FROM {self.table}
+                WHERE {attribute} = %s
+            ''',
+            (value,),
+            conn=conn
+        )
+    
     async def get_all_by_attribute(self,conditions:dict,conn=None):
         if not conditions:
             return await self.get_table(conn)
@@ -105,18 +117,15 @@ class BaseRepositories:
         columns = ', '.join(data.keys())
         a = ', '.join(['%s'] * len(data))
         values = tuple(data.values())
-
         query = f'''
             INSERT INTO {self.table} ({columns})
             VALUES ({a})
         '''
         if attribute:
             query += f' RETURNING {attribute}'
-
         if attribute:
             result = await self.fetchone(query, values, conn=conn)
             return result[0]
-
         await self.commit(query, values, conn=conn)
         
     async def count(self,attribute,value,conn=None):
@@ -157,6 +166,7 @@ class BaseRepositories:
         if result:
             return True
         return False
+    
     
     # async def attribute_exists(self,attribute,value,conn=None):
     #     result= await self.fetchall(
