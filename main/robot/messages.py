@@ -38,9 +38,14 @@ PAYMENT_SUCCESS = "پرداخت انجام شد ✅\nموجودی جدید: {bal
 HISTORY_TITLE = "📜 تاریخچه تراکنش‌ها:"
 BUTTON_HISTORY_MONTH = "یک ماه اخیر"
 BUTTON_HISTORY_CUSTOM = "انتخاب بازه دلخواه"
+INVALID_HISTORY_DATE = (
+    "تاریخ نامعتبر است. تاریخ را میلادی و به شکل YYYY-MM-DD "
+    "(مثلاً 2026-12-19) و نه در آینده وارد کنید. دوباره وارد کنید."
+)
 BUTTON_HISTORY_ALL = "همه تراکنش‌های من"
 NO_TRANSACTIONS = "تراکنشی ثبت نشده است."
 BUTTON_SEARCH_MY_TRANSACTION = "جستجوی تراکنش با شماره"
+TRANSACTION_SEARCH_NEXT = "\n\nشماره تراکنش بعدی را وارد کنید، یا برای خروج «🔙 بازگشت به منوی اصلی» را بزنید."
 BUTTON_BACK = "🔙 بازگشت به منوی اصلی"
 BACK_TO_MENU = "به منوی اصلی بازگشتید."
 # پیام‌های انتخاب بازه زمانی تاریخچه
@@ -54,11 +59,6 @@ ASK_HISTORY_END_DATE = (
     "تاریخ پایان را وارد کنید.\n"
     "فرمت تاریخ: YYYY-MM-DD\n"
     "برای لغو /cancel را بزنید."
-)
-
-INVALID_HISTORY_DATE = (
-    "فرمت تاریخ نامعتبر است. "
-    "تاریخ را به شکل YYYY-MM-DD وارد کنید."
 )
 
 INVALID_HISTORY_RANGE = (

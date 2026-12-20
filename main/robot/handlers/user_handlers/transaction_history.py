@@ -1,6 +1,3 @@
-
-from datetime import datetime
-
 from telegram import Update
 from telegram.ext import ContextTypes, ConversationHandler
 
@@ -9,7 +6,7 @@ from main.robot.handlers.auth import SESSION_KEY, check_authentication,current_m
 from main.robot.handlers.cancel_handler import FLOW_KEY
 from main.robot.keyboards.user_menu import history_menu
 from main.robot.states import HISTORY_START_DATE, HISTORY_END_DATE, USER_TRANSACTION_ID
-from main.robot.utils import format_transaction, send_lines, normalize_number
+from main.robot.utils import format_transaction, parse_history_date, send_lines, normalize_number
 
 
 HISTORY_FLOW = "history_custom_range"
@@ -107,16 +104,9 @@ async def receive_history_start_date(
     if not await check_authentication(update, context):
         return ConversationHandler.END
 
-    try:
-        start_date = datetime.strptime(
-            normalize_number(update.effective_message.text),
-            "%Y-%m-%d"
-        ).date()
-
-    except ValueError:
-        await update.effective_message.reply_text(
-            messages.INVALID_HISTORY_DATE
-        )
+    start_date = parse_history_date(update.effective_message.text)
+    if start_date is None:
+        await update.effective_message.reply_text(messages.INVALID_HISTORY_DATE)
         return HISTORY_START_DATE
 
     context.user_data[HISTORY_START_DATE_KEY] = start_date
@@ -139,25 +129,15 @@ async def receive_history_end_date(
 
     if not await check_authentication(update, context):
         return ConversationHandler.END
-
-    try:
-        end_date = datetime.strptime(
-            normalize_number(update.effective_message.text),
-            "%Y-%m-%d"
-        ).date()
-
-    except ValueError:
-        await update.effective_message.reply_text(
-            messages.INVALID_HISTORY_DATE
-        )
+    end_date = parse_history_date(update.effective_message.text)
+    if end_date is None:
+        await update.effective_message.reply_text(messages.INVALID_HISTORY_DATE)
         return HISTORY_END_DATE
 
     start_date = context.user_data[HISTORY_START_DATE_KEY]
 
     if end_date < start_date:
-        await update.effective_message.reply_text(
-            messages.INVALID_HISTORY_RANGE
-        )
+        await update.effective_message.reply_text(messages.INVALID_HISTORY_RANGE)
         return HISTORY_END_DATE
 
     service = context.bot_data["transaction_service"]
@@ -209,10 +189,10 @@ async def receive_user_transaction_id(update: Update, context: ContextTypes.DEFA
         await update.effective_message.reply_text(messages.TRANSACTION_NOT_FOUND)
         return USER_TRANSACTION_ID
 
-    context.user_data.pop(FLOW_KEY, None)
-    await update.effective_message.reply_text(format_transaction(transaction))
-    return ConversationHandler.END
-
+    await update.effective_message.reply_text(
+        format_transaction(transaction) + messages.TRANSACTION_SEARCH_NEXT
+    )
+    return USER_TRANSACTION_ID
 
 async def back_to_main_menu(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """بازگشت از منوی تاریخچه به منوی اصلی."""

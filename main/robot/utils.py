@@ -1,6 +1,7 @@
 """ابزارهای کوچکِ مشترک بین هندلرها."""
 
 import re
+from datetime import date, datetime
 from decimal import Decimal
 
 from main.robot import messages
@@ -55,3 +56,25 @@ def parse_amount(text: str):
     if amount <= 0 or amount > MAX_AMOUNT:
         return None
     return amount
+
+
+MIN_HISTORY_YEAR = 2000
+_DATE_PATTERN = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
+
+
+def parse_history_date(text: str):
+    """متن کاربر را به date تبدیل می‌کند؛ اگر نامعتبر بود None برمی‌گرداند.
+
+    معتبر یعنی: قالب دقیق YYYY-MM-DD، تاریخ واقعی تقویم،
+    سال از MIN_HISTORY_YEAR به بعد، و نه در آینده.
+    """
+    cleaned = normalize_number(text)
+    if not _DATE_PATTERN.fullmatch(cleaned):
+        return None
+    try:
+        parsed = datetime.strptime(cleaned, "%Y-%m-%d").date()
+    except ValueError:
+        return None
+    if parsed.year < MIN_HISTORY_YEAR or parsed > date.today():
+        return None
+    return parsed
