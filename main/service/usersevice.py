@@ -85,3 +85,6 @@ class UserService(BaseServices):
     async def show_users(self, admin_id):
         await self.check_admin(admin_id)
         return await self.user_repository.get_users()
+    
+    async def show_profile(self,user_id):
+        return await self.user_repository.get_profile(user_id)
