@@ -194,6 +194,8 @@ class ExpenseService(BaseServices):
     async def participant_paid(self,expense_id,user_id):
         async with self.get_connection_and_transaction() as conn :
             expense_exists = await self.expense_repository.attribute_exists({'expense_id': expense_id},conn)# مهم
+            if not expense_exists:
+                raise ValueError("Expense not found.")
             data = {'user_id':user_id,'expense_id': expense_id}
             result = await self.expense_participant_repository.attribute_exists(data, conn) # for update
             if not result:
@@ -205,6 +207,24 @@ class ExpenseService(BaseServices):
             creator= await self.user_repository.get_user_by_id(expense.creator_id,conn)
             await self.transaction_service.transfer(user_id,creator.account_number,user.amount,conn)
             await self.expense_participant_repository.update_participant_paid_status(user_id, expense_id,conn)
+        try:
+            email = await self.user_repository.get_user_email(user_id)
+            await self.email_service.send_email(
+                email,
+                "Shared Expense Paid",
+                f"Your share of {user.amount} for expense {expense_id} has been paid."
+            )
+        except Exception:
+            pass
+        try:
+            email = await self.user_repository.get_user_email(expense.creator_id)
+            await self.email_service.send_email(
+                email,
+                "Shared Expense Payment Received",
+                f"User {user_id} paid {user.amount} for expense {expense_id}."
+            )
+        except Exception:
+            pass
 
     async def show_user_debt(self,user_id):
         async with self.get_connection_and_transaction() as conn:
