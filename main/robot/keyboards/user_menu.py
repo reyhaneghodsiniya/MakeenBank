@@ -5,7 +5,7 @@ from main.robot import messages
 
 def user_menu(with_admin_switch=False):
     keyboard = [
-        [KeyboardButton(messages.BUTTON_BALANCE)],
+        [KeyboardButton(messages.BUTTON_BALANCE),KeyboardButton(messages.BUTTON_PROFILE)],
         [KeyboardButton(messages.BUTTON_DEPOSIT), KeyboardButton(messages.BUTTON_WITHDRAW)],
         [KeyboardButton(messages.BUTTON_TRANSFER), KeyboardButton(messages.BUTTON_PAYMENT)],
         [KeyboardButton(messages.BUTTON_HISTORY)],
