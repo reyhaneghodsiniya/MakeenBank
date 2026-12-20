@@ -5,7 +5,8 @@ from psycopg.errors import UniqueViolation
 
 from main.service.baseservice import BaseServices
 from main.utils.validators import normalize_pin
-
+class EmailAlreadyUsedError(ValueError):
+    pass
 class UserService(BaseServices):
     def __init__(self,pool,user_repository,email_service):
         super().__init__(pool)
@@ -29,19 +30,21 @@ class UserService(BaseServices):
             raise ValueError("Invalid PIN.")
         return user
 
-    async def register(self,telegram_id,pin):
+    async def register(self,telegram_id,pin,email):
         pin = normalize_pin(pin)
         hashed_pin = bcrypt.hashpw(pin.encode("utf-8"),bcrypt.gensalt()).decode("utf-8")
         try:
             async with self.get_connection_and_transaction() as conn:
                 if await self.user_repository.get_user_by_telegram_id(telegram_id, conn) is not None:
                     raise ValueError("Already registered.")
+                if await self.user_repository.get_by_attribute({"email":email},conn):
+                    raise EmailAlreadyUsedError("email already used")
                 while True:
                     account_number=''.join(secrets.choice('0123456789') for _ in range(10))
                     if not await self.user_repository.account_number_exists(account_number,conn):
                         break
                 await self.user_repository.add_user(
-                    {"telegram_id": telegram_id, "pin": hashed_pin, "account_number": account_number},
+                    {"telegram_id": telegram_id, "pin": hashed_pin, "account_number": account_number,"email":email},
                     conn,
                 )
         except UniqueViolation as error:
