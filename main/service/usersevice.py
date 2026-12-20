@@ -5,12 +5,11 @@ from psycopg.errors import UniqueViolation
 
 from main.service.baseservice import BaseServices
 
-# ارقام فارسی و عربی -> انگلیسی، تا PIN با هر کیبوردی یکسان هش شود
+
 _DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
 
 
 def normalize_pin(pin: str) -> str:
-    """PIN را یکدست می‌کند؛ اگر دقیقاً ۱۰ رقم نبود ValueError می‌دهد."""
     pin = pin.strip().translate(_DIGITS)
     if len(pin) != 10 or any(ch not in "0123456789" for ch in pin):
         raise ValueError("PIN must contain exactly 10 digits.")
@@ -23,7 +22,6 @@ class UserService(BaseServices):
         self.user_repository=user_repository
 
     async def check_user_for_login(self, telegram_id):
-        """وضعیت کاربر را بدون PIN برمی‌گرداند: register / inactive / login"""
         user = await self.user_repository.get_user_by_telegram_id(telegram_id)
         if user is None:
             return None, "register"
