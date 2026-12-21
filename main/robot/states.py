@@ -24,3 +24,5 @@ EXPENSE_OWN_SHARE = 15  # منتظر سهم خود سازنده دنگ
 EXPENSE_ACCOUNT = 16  # منتظر شماره حساب شرکت‌کننده
 EXPENSE_AMOUNT = 17  # منتظر سهم شرکت‌کننده
 EXPENSE_CONFIRM = 18  # منتظر تأیید نهایی دنگ
+EXPENSE_PAY_ID = 19  # منتظر شماره دنگی که می‌خواهد سهمش را بپردازد
+EXPENSE_PAY_CONFIRM = 20  # منتظر تأیید پرداخت سهم

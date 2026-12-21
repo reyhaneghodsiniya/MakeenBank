@@ -33,7 +33,11 @@ from main.robot.handlers.register_handler import receive_register_email,receive_
 from main.robot.handlers.start_handler import start_handler
 from main.robot.handlers.unknown_handler import unknown_handler
 from main.robot.handlers.user_handlers.deposit import receive_deposit_amount, start_deposit
-from main.robot.handlers.user_handlers.expense import start_expense
+from main.robot.handlers.user_handlers.expense import (
+    show_expense_credits,
+    show_expense_debts,
+    start_expense,
+)
 from main.robot.handlers.user_handlers.expense_create import (
     cancel_expense_new,
     confirm_expense,
@@ -44,6 +48,15 @@ from main.robot.handlers.user_handlers.expense_create import (
     remind_expense_confirm,
     start_expense_new,
 )
+
+from main.robot.handlers.user_handlers.expense_pay import (
+    cancel_expense_pay,
+    confirm_expense_pay,
+    receive_expense_pay_id,
+    remind_expense_pay_confirm,
+    start_expense_pay,
+)
+
 from main.robot.handlers.user_handlers.payment import (
     back_to_payment_menu,
     receive_payment_amount,
@@ -90,6 +103,9 @@ from main.robot.states import (
     EXPENSE_AMOUNT,
     EXPENSE_CONFIRM,
     EXPENSE_OWN_SHARE,
+    EXPENSE_PAY_ID,
+    EXPENSE_PAY_CONFIRM,
+
 )
 from main.service.emailservice import EmailService
 from main.service.sharedexpenseservice import ExpenseService
@@ -212,6 +228,9 @@ def build_application() -> Application:
         EXPENSE_ACCOUNT: receive_expense_account,
         EXPENSE_AMOUNT: receive_expense_amount,
         EXPENSE_CONFIRM: remind_expense_confirm,
+        EXPENSE_PAY_ID: receive_expense_pay_id,
+        EXPENSE_PAY_CONFIRM: remind_expense_pay_confirm,
+    
     }
     menu_conversation = ConversationHandler(
         entry_points=[
@@ -229,6 +248,11 @@ def build_application() -> Application:
             button(messages.BUTTON_EXPENSE_FINISH, finish_expense_participants),
             button(messages.BUTTON_EXPENSE_CONFIRM, confirm_expense),
             button(messages.BUTTON_EXPENSE_CANCEL, cancel_expense_new),
+            button(messages.BUTTON_EXPENSE_DEBTS, show_expense_debts),
+            button(messages.BUTTON_EXPENSE_CREDITS, show_expense_credits),
+            button(messages.BUTTON_EXPENSE_PAY, start_expense_pay),
+            button(messages.BUTTON_EXPENSE_PAY_CONFIRM, confirm_expense_pay),
+            button(messages.BUTTON_EXPENSE_PAY_CANCEL, cancel_expense_pay),
             button(messages.BUTTON_HISTORY_MONTH, show_month_history),
             button(messages.BUTTON_HISTORY_CUSTOM, start_custom_history),
             button(messages.BUTTON_HISTORY_ALL, show_all_user_history),

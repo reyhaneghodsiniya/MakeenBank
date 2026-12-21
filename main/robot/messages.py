@@ -142,7 +142,34 @@ EXPENSE_INSUFFICIENT = "موجودی شما برای پرداخت کل مبلغ 
 EXPENSE_INVALID = "اطلاعات دنگ نامعتبر است. دوباره تلاش کنید."
 EXPENSE_CREATED = "دنگ شماره {expense_id} ثبت شد ✅\nمبلغ کل: {total}\nموجودی جدید شما: {balance}"
 EXPENSE_CANCELLED = "ثبت دنگ لغو شد."
-EXPENSE_USE_BUTTONS = "برای ادامه از دکمه‌های «تأیید و ثبت دنگ» یا «لغو دنگ» استفاده کنید."
+EXPENSE_USE_BUTTONS ="برای ادامه از دکمه‌های «تأیید و ثبت دنگ» یا «لغو دنگ» استفاده کنید."
+BUTTON_EXPENSE_DEBTS = "📋 بدهی‌های من"
+BUTTON_EXPENSE_CREDITS = "💰 طلب‌های من"
+EXPENSE_DEBTS_TITLE = "📋 بدهی‌های پرداخت‌نشده شما:"
+EXPENSE_CREDITS_TITLE = "💰 طلب‌های پرداخت‌نشده شما:"
+EXPENSE_NO_DEBTS = "شما هیچ بدهی پرداخت‌نشده‌ای ندارید 🎉"
+EXPENSE_NO_CREDITS = "هیچ‌کس به شما بدهکار نیست."
+EXPENSE_DEBT_LINE = "دنگ #{expense_id} | به حساب {account_number} | {amount} | {created_at}"
+EXPENSE_CREDIT_LINE = "دنگ #{expense_id} | از حساب {account_number} | {amount} | {created_at}"
+EXPENSE_LIST_TOTAL = "جمع کل: {total}"
+BUTTON_EXPENSE_PAY = "💳 پرداخت سهم"
+BUTTON_EXPENSE_PAY_CONFIRM = "✅ تأیید و پرداخت"
+BUTTON_EXPENSE_PAY_CANCEL = "❌ لغو پرداخت"
+ASK_EXPENSE_PAY_ID = "شماره دنگی را که می‌خواهید سهمش را بپردازید وارد کنید (مثلاً 5).\nبرای لغو «لغو پرداخت» را بزنید."
+EXPENSE_PAY_INVALID_ID = "این شماره جزو بدهی‌های شما نیست. یکی از شماره‌های لیست را وارد کنید."
+EXPENSE_PAY_SUMMARY = (
+    "پرداخت سهم دنگ #{expense_id}\n"
+    "مبلغ: {amount}\n"
+    "به حساب: {account_number}\n"
+    "موجودی شما: {balance}\n\n"
+    "تأیید می‌کنید؟"
+)
+EXPENSE_PAY_INSUFFICIENT = "موجودی شما ({balance}) برای پرداخت {amount} کافی نیست.\nاول حساب خود را شارژ کنید، بعد دوباره از «پرداخت سهم» استفاده کنید."
+EXPENSE_PAY_CREDITOR_INACTIVE = "حساب دریافت‌کننده غیرفعال است و پرداخت ممکن نیست. با پشتیبانی تماس بگیرید."
+EXPENSE_PAY_ALREADY = "این سهم قبلاً پرداخت شده یا دیگر وجود ندارد."
+EXPENSE_PAID = "پرداخت انجام شد ✅\nسهم شما از دنگ #{expense_id} ({amount}) به حساب {account_number} منتقل شد.\nموجودی جدید: {balance}"
+EXPENSE_PAY_CANCELLED = "پرداخت لغو شد."
+EXPENSE_PAY_USE_BUTTONS = "برای ادامه از دکمه‌های «تأیید و پرداخت» یا «لغو پرداخت» استفاده کنید."
 BUTTON_LOGOUT = "خروج از حساب"
 BUTTON_USERS = "لیست کاربران"
 BUTTON_ALL_TRANSACTIONS = "همه تراکنش‌ها"
@@ -154,7 +181,7 @@ BUTTON_DEACTIVATE = "غیرفعال‌سازی کاربر"
 MENU_BUTTONS = [
     BUTTON_BALANCE,BUTTON_PROFILE, BUTTON_DEPOSIT, BUTTON_WITHDRAW, BUTTON_TRANSFER, BUTTON_PAYMENT,
     BUTTON_HISTORY,BUTTON_EXPENSE, BUTTON_EXPENSE_NEW, BUTTON_EXPENSE_FINISH,BUTTON_EXPENSE_CONFIRM,
-    BUTTON_EXPENSE_CANCEL, BUTTON_LOGOUT, BUTTON_USERS, BUTTON_ALL_TRANSACTIONS,BUTTON_RECENT_TRANSACTIONS,
+    BUTTON_EXPENSE_CANCEL, BUTTON_EXPENSE_DEBTS, BUTTON_EXPENSE_CREDITS,BUTTON_EXPENSE_PAY, BUTTON_EXPENSE_PAY_CONFIRM, BUTTON_EXPENSE_PAY_CANCEL, BUTTON_LOGOUT, BUTTON_USERS, BUTTON_ALL_TRANSACTIONS,BUTTON_RECENT_TRANSACTIONS,
     BUTTON_SEARCH_TRANSACTION, BUTTON_ACTIVATE, BUTTON_DEACTIVATE,BUTTON_HISTORY_MONTH, BUTTON_HISTORY_CUSTOM,
     BUTTON_HISTORY_ALL,BUTTON_SEARCH_MY_TRANSACTION,BUTTON_BACK,BUTTON_BACK_PREVIOUS,BUTTON_SWITCH_USER, BUTTON_SWITCH_ADMIN,
 ]
