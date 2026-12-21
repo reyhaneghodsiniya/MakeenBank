@@ -34,6 +34,16 @@ from main.robot.handlers.start_handler import start_handler
 from main.robot.handlers.unknown_handler import unknown_handler
 from main.robot.handlers.user_handlers.deposit import receive_deposit_amount, start_deposit
 from main.robot.handlers.user_handlers.expense import start_expense
+from main.robot.handlers.user_handlers.expense_create import (
+    cancel_expense_new,
+    confirm_expense,
+    finish_expense_participants,
+    receive_expense_account,
+    receive_expense_amount,
+    receive_expense_own_share,
+    remind_expense_confirm,
+    start_expense_new,
+)
 from main.robot.handlers.user_handlers.payment import (
     back_to_payment_menu,
     receive_payment_amount,
@@ -76,6 +86,10 @@ from main.robot.states import (
     HISTORY_START_DATE,
     HISTORY_END_DATE,
     USER_TRANSACTION_ID,
+    EXPENSE_ACCOUNT,
+    EXPENSE_AMOUNT,
+    EXPENSE_CONFIRM,
+    EXPENSE_OWN_SHARE,
 )
 from main.service.emailservice import EmailService
 from main.service.sharedexpenseservice import ExpenseService
@@ -194,6 +208,10 @@ def build_application() -> Application:
         HISTORY_START_DATE: receive_history_start_date,
         HISTORY_END_DATE: receive_history_end_date,
         USER_TRANSACTION_ID: receive_user_transaction_id,
+        EXPENSE_OWN_SHARE: receive_expense_own_share,
+        EXPENSE_ACCOUNT: receive_expense_account,
+        EXPENSE_AMOUNT: receive_expense_amount,
+        EXPENSE_CONFIRM: remind_expense_confirm,
     }
     menu_conversation = ConversationHandler(
         entry_points=[
@@ -207,6 +225,10 @@ def build_application() -> Application:
 
             button(messages.BUTTON_HISTORY, start_history),
             button(messages.BUTTON_EXPENSE, start_expense),
+            button(messages.BUTTON_EXPENSE_NEW, start_expense_new),
+            button(messages.BUTTON_EXPENSE_FINISH, finish_expense_participants),
+            button(messages.BUTTON_EXPENSE_CONFIRM, confirm_expense),
+            button(messages.BUTTON_EXPENSE_CANCEL, cancel_expense_new),
             button(messages.BUTTON_HISTORY_MONTH, show_month_history),
             button(messages.BUTTON_HISTORY_CUSTOM, start_custom_history),
             button(messages.BUTTON_HISTORY_ALL, show_all_user_history),

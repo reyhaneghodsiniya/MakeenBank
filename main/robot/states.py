@@ -20,3 +20,7 @@ HISTORY_START_DATE = 11  # منتظر تاریخ شروع
 HISTORY_END_DATE = 12    # منتظر تاریخ پایان
 USER_TRANSACTION_ID = 13  # منتظر شماره تراکنش (جستجوی کاربر)
 REGISTER_EMAIL = 14  # منتظر ایمیل برای ثبت‌نام
+EXPENSE_OWN_SHARE = 15  # منتظر سهم خود سازنده دنگ
+EXPENSE_ACCOUNT = 16  # منتظر شماره حساب شرکت‌کننده
+EXPENSE_AMOUNT = 17  # منتظر سهم شرکت‌کننده
+EXPENSE_CONFIRM = 18  # منتظر تأیید نهایی دنگ

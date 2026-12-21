@@ -32,9 +32,30 @@ def payment_amount_menu():
     return ReplyKeyboardMarkup([[KeyboardButton(messages.BUTTON_BACK_PREVIOUS)]], resize_keyboard=True)
 
 def expense_menu():
-    """منوی دنگ. دکمه‌های اصلی آن در قدم‌های بعد اضافه می‌شوند."""
+    """منوی دنگ. دکمه‌های دیگر آن در قدم‌های بعد اضافه می‌شوند."""
     keyboard = [
+        [KeyboardButton(messages.BUTTON_EXPENSE_NEW)],
         [KeyboardButton(messages.BUTTON_BACK)],
+    ]
+    return ReplyKeyboardMarkup(keyboard, resize_keyboard=True)
+
+def expense_cancel_menu():
+    """کیبورد مراحل ثبت دنگ که هنوز شرکت‌کننده‌ای اضافه نشده: فقط لغو."""
+    return ReplyKeyboardMarkup([[KeyboardButton(messages.BUTTON_EXPENSE_CANCEL)]], resize_keyboard=True)
+
+def expense_participants_menu():
+    """کیبورد مرحله اضافه کردن شرکت‌کننده‌ها: پایان یا لغو."""
+    keyboard = [
+        [KeyboardButton(messages.BUTTON_EXPENSE_FINISH)],
+        [KeyboardButton(messages.BUTTON_EXPENSE_CANCEL)],
+    ]
+    return ReplyKeyboardMarkup(keyboard, resize_keyboard=True)
+
+def expense_confirm_menu():
+    """کیبورد تأیید نهایی دنگ."""
+    keyboard = [
+        [KeyboardButton(messages.BUTTON_EXPENSE_CONFIRM)],
+        [KeyboardButton(messages.BUTTON_EXPENSE_CANCEL)],
     ]
     return ReplyKeyboardMarkup(keyboard, resize_keyboard=True)
 

@@ -116,6 +116,33 @@ BUTTON_PAYMENT = "پرداخت"
 BUTTON_HISTORY = "تاریخچه تراکنش‌ها"
 BUTTON_EXPENSE = "دنگ"
 EXPENSE_MENU = "💸 دنگ (هزینه مشترک)\nیکی از گزینه‌ها را انتخاب کنید."
+BUTTON_EXPENSE_NEW = "➕ ثبت دنگ جدید"
+BUTTON_EXPENSE_FINISH = "✅ پایان انتخاب شرکت‌کننده‌ها"
+BUTTON_EXPENSE_CONFIRM = "✅ تأیید و ثبت دنگ"
+BUTTON_EXPENSE_CANCEL = "❌ لغو دنگ"
+ASK_EXPENSE_OWN_SHARE = "سهم خودتان از این دنگ چقدر است؟ مبلغ را وارد کنید.\nبرای لغو «لغو دنگ» را بزنید."
+ASK_EXPENSE_FIRST_ACCOUNT = "شماره حساب اولین شرکت‌کننده را وارد کنید."
+ASK_EXPENSE_AMOUNT = "سهم شرکت‌کننده با شماره حساب {account_number} چقدر است؟ مبلغ را وارد کنید."
+EXPENSE_PROGRESS = (
+    "شرکت‌کننده‌ها تا اینجا:\n{lines}\n\nجمع کل: {total}\n\n"
+    "شماره حساب شرکت‌کننده بعدی را وارد کنید، یا «پایان انتخاب شرکت‌کننده‌ها» را بزنید."
+)
+EXPENSE_SUMMARY = (
+    "خلاصه دنگ:\n{lines}\n\nمبلغ کل: {total}\n\n"
+    "⚠️ کل مبلغ همین حالا از حساب شما کم می‌شود و هر شرکت‌کننده سهمش را بعداً به شما پرداخت می‌کند.\n"
+    "تأیید می‌کنید؟"
+)
+EXPENSE_YOU = "شما"
+EXPENSE_ACCOUNT_NOT_FOUND = "حسابی با این شماره پیدا نشد یا غیرفعال است. شماره حساب دیگری وارد کنید."
+EXPENSE_SELF_ACCOUNT = "شما خودتان به‌طور خودکار در دنگ هستید. شماره حساب شخص دیگری را وارد کنید."
+EXPENSE_ALREADY_ADDED = "این شماره حساب قبلاً اضافه شده است. شماره حساب دیگری وارد کنید."
+EXPENSE_TOO_MANY = "حداکثر {max} نفر (با خودتان) می‌توانند در یک دنگ باشند. «پایان انتخاب شرکت‌کننده‌ها» را بزنید."
+EXPENSE_NEED_PARTICIPANT = "حداقل یک شرکت‌کننده دیگر لازم است. شماره حساب او را وارد کنید."
+EXPENSE_INSUFFICIENT = "موجودی شما برای پرداخت کل مبلغ ({total}) کافی نیست.\nموجودی شما: {balance}\n«لغو دنگ» را بزنید و دوباره با مبلغ کمتر شروع کنید."
+EXPENSE_INVALID = "اطلاعات دنگ نامعتبر است. دوباره تلاش کنید."
+EXPENSE_CREATED = "دنگ شماره {expense_id} ثبت شد ✅\nمبلغ کل: {total}\nموجودی جدید شما: {balance}"
+EXPENSE_CANCELLED = "ثبت دنگ لغو شد."
+EXPENSE_USE_BUTTONS = "برای ادامه از دکمه‌های «تأیید و ثبت دنگ» یا «لغو دنگ» استفاده کنید."
 BUTTON_LOGOUT = "خروج از حساب"
 BUTTON_USERS = "لیست کاربران"
 BUTTON_ALL_TRANSACTIONS = "همه تراکنش‌ها"
@@ -126,9 +153,10 @@ BUTTON_DEACTIVATE = "غیرفعال‌سازی کاربر"
 
 MENU_BUTTONS = [
     BUTTON_BALANCE,BUTTON_PROFILE, BUTTON_DEPOSIT, BUTTON_WITHDRAW, BUTTON_TRANSFER, BUTTON_PAYMENT,
-    BUTTON_HISTORY,BUTTON_EXPENSE, BUTTON_LOGOUT, BUTTON_USERS, BUTTON_ALL_TRANSACTIONS,
-    BUTTON_RECENT_TRANSACTIONS, BUTTON_SEARCH_TRANSACTION, BUTTON_ACTIVATE, BUTTON_DEACTIVATE,
-    BUTTON_HISTORY_MONTH, BUTTON_HISTORY_CUSTOM, BUTTON_HISTORY_ALL,BUTTON_SEARCH_MY_TRANSACTION,BUTTON_BACK,BUTTON_BACK_PREVIOUS,BUTTON_SWITCH_USER, BUTTON_SWITCH_ADMIN,
+    BUTTON_HISTORY,BUTTON_EXPENSE, BUTTON_EXPENSE_NEW, BUTTON_EXPENSE_FINISH,BUTTON_EXPENSE_CONFIRM,
+    BUTTON_EXPENSE_CANCEL, BUTTON_LOGOUT, BUTTON_USERS, BUTTON_ALL_TRANSACTIONS,BUTTON_RECENT_TRANSACTIONS,
+    BUTTON_SEARCH_TRANSACTION, BUTTON_ACTIVATE, BUTTON_DEACTIVATE,BUTTON_HISTORY_MONTH, BUTTON_HISTORY_CUSTOM,
+    BUTTON_HISTORY_ALL,BUTTON_SEARCH_MY_TRANSACTION,BUTTON_BACK,BUTTON_BACK_PREVIOUS,BUTTON_SWITCH_USER, BUTTON_SWITCH_ADMIN,
 ]
 
 GENERIC_ERROR = "خطایی رخ داد. لطفاً دوباره تلاش کنید."
