@@ -14,6 +14,7 @@ from telegram.ext import (
 from main.database.connection import pool
 from main.repositories.expenseparticipants_repository import ExpenseParticipantsRepository
 from main.repositories.shared_expanse_repository import SharedExpensesRepository
+from main.robot.handlers.user_handlers.expense_manage import show_my_expenses
 from main.repositories.transaction_repositories import TransactionRepositories
 from main.repositories.user_repositories import UserRepositories
 from main.robot.handlers.admin_handlers.common import switch_to_admin_menu, switch_to_user_menu
@@ -245,6 +246,7 @@ def build_application() -> Application:
             button(messages.BUTTON_HISTORY, start_history),
             button(messages.BUTTON_EXPENSE, start_expense),
             button(messages.BUTTON_EXPENSE_NEW, start_expense_new),
+            button(messages.BUTTON_EXPENSE_MINE, show_my_expenses),
             button(messages.BUTTON_EXPENSE_FINISH, finish_expense_participants),
             button(messages.BUTTON_EXPENSE_CONFIRM, confirm_expense),
             button(messages.BUTTON_EXPENSE_CANCEL, cancel_expense_new),

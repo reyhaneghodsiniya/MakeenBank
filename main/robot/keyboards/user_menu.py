@@ -35,6 +35,7 @@ def expense_menu():
     """منوی دنگ. دکمه‌های دیگر آن در قدم‌های بعد اضافه می‌شوند."""
     keyboard = [
         [KeyboardButton(messages.BUTTON_EXPENSE_NEW)],
+        [KeyboardButton(messages.BUTTON_EXPENSE_MINE)],
         [KeyboardButton(messages.BUTTON_EXPENSE_DEBTS),
         KeyboardButton(messages.BUTTON_EXPENSE_CREDITS)],
         [KeyboardButton(messages.BUTTON_BACK)],
