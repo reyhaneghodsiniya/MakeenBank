@@ -26,3 +26,5 @@ EXPENSE_AMOUNT = 17  # منتظر سهم شرکت‌کننده
 EXPENSE_CONFIRM = 18  # منتظر تأیید نهایی دنگ
 EXPENSE_PAY_ID = 19  # منتظر شماره دنگی که می‌خواهد سهمش را بپردازد
 EXPENSE_PAY_CONFIRM = 20  # منتظر تأیید پرداخت سهم
+EXPENSE_DELETE_ID = 21  # منتظر شماره دنگ برای حذف
+EXPENSE_DELETE_CONFIRM = 22  # منتظر تأیید حذف

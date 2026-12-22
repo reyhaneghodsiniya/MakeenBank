@@ -14,7 +14,14 @@ from telegram.ext import (
 from main.database.connection import pool
 from main.repositories.expenseparticipants_repository import ExpenseParticipantsRepository
 from main.repositories.shared_expanse_repository import SharedExpensesRepository
-from main.robot.handlers.user_handlers.expense_manage import show_my_expenses
+from main.robot.handlers.user_handlers.expense_manage import (
+    cancel_expense_delete,
+    confirm_expense_delete,
+    receive_expense_delete_id,
+    remind_expense_delete_confirm,
+    show_my_expenses,
+    start_expense_delete,
+)
 from main.repositories.transaction_repositories import TransactionRepositories
 from main.repositories.user_repositories import UserRepositories
 from main.robot.handlers.admin_handlers.common import switch_to_admin_menu, switch_to_user_menu
@@ -106,6 +113,8 @@ from main.robot.states import (
     EXPENSE_OWN_SHARE,
     EXPENSE_PAY_ID,
     EXPENSE_PAY_CONFIRM,
+    EXPENSE_DELETE_ID,
+    EXPENSE_DELETE_CONFIRM,
 
 )
 from main.service.emailservice import EmailService
@@ -231,6 +240,8 @@ def build_application() -> Application:
         EXPENSE_CONFIRM: remind_expense_confirm,
         EXPENSE_PAY_ID: receive_expense_pay_id,
         EXPENSE_PAY_CONFIRM: remind_expense_pay_confirm,
+        EXPENSE_DELETE_ID: receive_expense_delete_id,
+        EXPENSE_DELETE_CONFIRM: remind_expense_delete_confirm,
     
     }
     menu_conversation = ConversationHandler(
@@ -247,6 +258,9 @@ def build_application() -> Application:
             button(messages.BUTTON_EXPENSE, start_expense),
             button(messages.BUTTON_EXPENSE_NEW, start_expense_new),
             button(messages.BUTTON_EXPENSE_MINE, show_my_expenses),
+            button(messages.BUTTON_EXPENSE_DELETE, start_expense_delete),
+            button(messages.BUTTON_EXPENSE_DELETE_CONFIRM, confirm_expense_delete),
+            button(messages.BUTTON_EXPENSE_DELETE_CANCEL, cancel_expense_delete),
             button(messages.BUTTON_EXPENSE_FINISH, finish_expense_participants),
             button(messages.BUTTON_EXPENSE_CONFIRM, confirm_expense),
             button(messages.BUTTON_EXPENSE_CANCEL, cancel_expense_new),
