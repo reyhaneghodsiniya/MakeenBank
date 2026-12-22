@@ -35,7 +35,7 @@ class ExpenseService(BaseServices):
                     )
             except Exception:
                 pass
-            return expense_id
+        return expense_id
 
 
     def validate_expense_share(self, total_amount, users: list[dict]):
@@ -100,6 +100,7 @@ class ExpenseService(BaseServices):
             await self.validate_expense_update(creator_id,expense_id,conn)
             participant = await self.expense_participant_repository.get_participants_by_expense_id(expense_id, conn)
             old_participants = await self.expense_participant_repository.get_participant_objects_by_expense_id(expense_id, conn)
+            difference = 0
             if 'total_amount' in update:
                 expense = await self.expense_repository.get_expense_by_id(expense_id, conn)
                 old_amount = expense.total_amount
@@ -183,7 +184,7 @@ class ExpenseService(BaseServices):
                 result = await self.expense_participant_repository.attribute_exists(data, conn)
                 if not result:
                     raise ValueError("Expense not found.")
-                return await self.expense_participant_repository.get_participants_by_expense_id(expense_id,conn)
+                return await self.expense_participant_repository.get_participant_objects_by_expense_id(expense_id,conn)
     
     async def show_user_expense_id(self,user_id,conn=None):
         results=await self.expense_participant_repository.get_expense_by_user_id(user_id,conn)
@@ -231,19 +232,20 @@ class ExpenseService(BaseServices):
         except Exception:
             pass
 
-    async def show_user_debt(self,user_id):
+    async def show_user_debt(self, user_id):
         async with self.get_connection_and_transaction() as conn:
-            await conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
-            total_debt= await self.expense_participant_repository.get_total_user_debt(user_id,conn)
-            details= await self.expense_participant_repository.get_user_debt_details(user_id,conn)
-            result = f'{total_debt}\n'+'\n'.join(f'{user_id}:{amount}' for user_id, amount in details)
+            #  await conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
+            rows = await self.expense_participant_repository.get_user_debt_rows(user_id, conn)
+            total_debt = sum(row[2] for row in rows)
+            result = f'total amount: {total_debt}\n'
+            for expense_id, account_number, amount, created_at in rows:
+                result += f'expense_id: {expense_id}\naccount_number: {account_number}\namount: {amount}\ndate: {created_at}\n'
             return result
-
-    async def show_user_credit(self,user_id):
+    async def show_user_credit(self, user_id):
         async with self.get_connection_and_transaction() as conn:
-            await conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
-            total_debt= await self.expense_participant_repository.get_total_user_credit(user_id,conn)
-            details= await self.expense_participant_repository.get_user_credit_details(user_id,conn)
-            result = f'{total_debt}\n'+'\n'.join(f'{user_id}:{amount}' for user_id, amount in details)
+            rows = await self.expense_participant_repository.get_user_credit_rows(user_id, conn)
+            total_credit = sum(row[2] for row in rows)
+            result = f'total amount: {total_credit}\n'
+            for expense_id, account_number, amount, created_at in rows:
+                result += f'expense_id: {expense_id}\naccount_number: {account_number}\namount: {amount}\ndate: {created_at}\n'
             return result
-    

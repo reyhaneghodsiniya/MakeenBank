@@ -101,7 +101,7 @@ class TransactionService(BaseServices):
         self._validate_amount(amount)
         if conn is None:
             async with self.get_connection_and_transaction() as conn:
-                await self.transfer(user_id, account_number, amount,transaction_category, conn=conn)
+                receiver_id=await self.transfer(user_id, account_number, amount,transaction_category, conn=conn)
             sender_email = await self.user_repository.get_user_email(user_id)
             receiver_email = await self.user_repository.get_user_email(receiver_id)
             if sender_email:
@@ -129,7 +129,7 @@ class TransactionService(BaseServices):
             await self.user_repository.get_user_balance_for_update(id, conn=conn)
         await self.withdraw(user_id, amount, transaction_category, conn=conn)
         await self.deposit(receiver_id, amount, transaction_category, conn=conn)
-        
+        return receiver_id
                 
     async def payment(self, user_id, amount, transaction_category):
         self._validate_amount(amount)

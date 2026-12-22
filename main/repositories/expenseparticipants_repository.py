@@ -40,51 +40,83 @@ class ExpenseParticipantsRepository(BaseRepositories):
     async def get_user_expense_by_id(self,user_id,expense_id,conn=None):
         conditions={'user_id':user_id,'expense_id':expense_id}
         return await self.get_by_attribute(conditions,conn)
-    async def get_total_user_debt(self,user_id,conn=None):
-        result= await self.fetchone(
+    
+    async def get_user_debt_rows(self, user_id, conn=None):
+        return await self.fetchall(
             '''
-                SELECT COALESCE(SUM(amount), 0) FROM expense_participants WHERE user_id= %s AND is_paid= %s
-            ''',
-            (user_id,False),
-            conn=conn 
-        )
-        return result[0]
-     
-    async def get_user_debt_details(self,user_id,conn=None):
-        return await self.fetchall( # لیستی از تاپل هاست موثع نمایش حواست باشه
-            '''
-                SELECT se.creator_id, SUM(ep.amount) AS total_debt
+                SELECT se.expense_id, u.account_number, ep.amount, se.created_at
                 FROM expense_participants AS ep
                 JOIN shared_expenses AS se ON ep.expense_id = se.expense_id
-                WHERE ep.user_id = %s
-                AND ep.is_paid = %s
-                GROUP BY se.creator_id;
-            ''',
-            (user_id,False),
-            conn=conn  
-        )
-    
-    async def get_total_user_credit(self,user_id,conn=None):
-        result=await self.fetchone(
-            '''
-                SELECT COALESCE(SUM(ep.amount), 0) FROM expense_participants AS ep
-                JOIN shared_expenses AS se on ep.expense_id=se.expense_id
-                WHERE se.creator_id=%s AND ep.is_paid=%s
-                
-            ''',
-            (user_id,False),
-            conn=conn  
-        )
-        return result[0]
-    
-    async def get_user_credit_details(self,user_id,conn=None):
-            return await self.fetchall(# لیستی از تاپل هاست موثع نمایش حواست باش
-            '''
-                SELECT ep.user_id ,SUM(ep.amount) AS total_credit FROM shared_expenses AS se
-                JOIN expense_participants AS ep ON se.expense_id = ep.expense_id
-                WHERE se.creator_id = %s AND ep.user_id != se.creator_id AND ep.is_paid = FALSE
-                GROUP BY ep.user_id;
+                JOIN users AS u ON u.user_id = se.creator_id
+                WHERE ep.user_id = %s AND ep.is_paid = FALSE
+                ORDER BY se.created_at DESC, se.expense_id DESC;
             ''',
             (user_id,),
-            conn=conn  
+            conn=conn
         )
+
+    async def get_user_credit_rows(self, user_id, conn=None):
+        return await self.fetchall(
+            '''
+                SELECT se.expense_id, u.account_number, ep.amount, se.created_at
+                FROM shared_expenses AS se
+                JOIN expense_participants AS ep ON se.expense_id = ep.expense_id
+                JOIN users AS u ON u.user_id = ep.user_id
+                WHERE se.creator_id = %s
+                AND ep.user_id != se.creator_id
+                AND ep.is_paid = FALSE
+                ORDER BY se.created_at DESC, se.expense_id DESC, u.account_number;
+            ''',
+            (user_id,),
+            conn=conn
+        )
+    
+    
+    # async def get_total_user_debt(self,user_id,conn=None):
+    #     result= await self.fetchone(
+    #         '''
+    #             SELECT COALESCE(SUM(amount), 0) FROM expense_participants WHERE user_id= %s AND is_paid= %s
+    #         ''',
+    #         (user_id,False),
+    #         conn=conn 
+    #     )
+    #     return result[0]
+     
+    # async def get_user_debt_details(self,user_id,conn=None):
+    #     return await self.fetchall( # لیستی از تاپل هاست موثع نمایش حواست باشه
+    #         '''
+    #             SELECT se.creator_id, SUM(ep.amount) AS total_debt
+    #             FROM expense_participants AS ep
+    #             JOIN shared_expenses AS se ON ep.expense_id = se.expense_id
+    #             WHERE ep.user_id = %s
+    #             AND ep.is_paid = %s
+    #             GROUP BY se.creator_id;
+    #         ''',
+    #         (user_id,False),
+    #         conn=conn  
+    #     )
+    
+    # async def get_total_user_credit(self,user_id,conn=None):
+    #     result=await self.fetchone(
+    #         '''
+    #             SELECT COALESCE(SUM(ep.amount), 0) FROM expense_participants AS ep
+    #             JOIN shared_expenses AS se on ep.expense_id=se.expense_id
+    #             WHERE se.creator_id=%s AND ep.is_paid=%s
+                
+    #         ''',
+    #         (user_id,False),
+    #         conn=conn  
+    #     )
+    #     return result[0]
+    
+    # async def get_user_credit_details(self,user_id,conn=None):
+    #         return await self.fetchall(# لیستی از تاپل هاست موثع نمایش حواست باش
+    #         '''
+    #             SELECT ep.user_id ,SUM(ep.amount) AS total_credit FROM shared_expenses AS se
+    #             JOIN expense_participants AS ep ON se.expense_id = ep.expense_id
+    #             WHERE se.creator_id = %s AND ep.user_id != se.creator_id AND ep.is_paid = FALSE
+    #             GROUP BY ep.user_id;
+    #         ''',
+    #         (user_id,),
+    #         conn=conn  
+    #     )
