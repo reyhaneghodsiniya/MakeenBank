@@ -236,16 +236,9 @@ class ExpenseService(BaseServices):
         async with self.get_connection_and_transaction() as conn:
             #  await conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
             rows = await self.expense_participant_repository.get_user_debt_rows(user_id, conn)
-            total_debt = sum(row[2] for row in rows)
-            result = f'total amount: {total_debt}\n'
-            for expense_id, account_number, amount, created_at in rows:
-                result += f'expense_id: {expense_id}\naccount_number: {account_number}\namount: {amount}\ndate: {created_at}\n'
-            return result
+            return rows
+        
     async def show_user_credit(self, user_id):
         async with self.get_connection_and_transaction() as conn:
             rows = await self.expense_participant_repository.get_user_credit_rows(user_id, conn)
-            total_credit = sum(row[2] for row in rows)
-            result = f'total amount: {total_credit}\n'
-            for expense_id, account_number, amount, created_at in rows:
-                result += f'expense_id: {expense_id}\naccount_number: {account_number}\namount: {amount}\ndate: {created_at}\n'
-            return result
+            return rows
