@@ -37,7 +37,7 @@ async def start_expense_pay(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not await check_authentication(update, context):
         return ConversationHandler.END
 
-    rows = await context.bot_data["expense_service"].list_user_debts(context.user_data[SESSION_KEY])
+    rows = await context.bot_data["expense_service"].show_user_debt(context.user_data[SESSION_KEY])
     if not rows:
         _clear(context)
         await update.message.reply_text(messages.EXPENSE_NO_DEBTS, reply_markup=expense_menu())

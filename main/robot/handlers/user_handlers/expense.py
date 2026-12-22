@@ -48,7 +48,7 @@ async def show_expense_debts(update: Update, context: ContextTypes.DEFAULT_TYPE)
         return ConversationHandler.END
     context.user_data.pop(FLOW_KEY, None)
 
-    rows = await context.bot_data["expense_service"].list_user_debts(context.user_data[SESSION_KEY])
+    rows = await context.bot_data["expense_service"].show_user_debt(context.user_data[SESSION_KEY])
     if not rows:
         await update.message.reply_text(messages.EXPENSE_NO_DEBTS, reply_markup=expense_menu())
         return ConversationHandler.END
@@ -63,7 +63,7 @@ async def show_expense_credits(update: Update, context: ContextTypes.DEFAULT_TYP
         return ConversationHandler.END
     context.user_data.pop(FLOW_KEY, None)
 
-    rows = await context.bot_data["expense_service"].list_user_credits(context.user_data[SESSION_KEY])
+    rows = await context.bot_data["expense_service"].show_user_credit(context.user_data[SESSION_KEY])
     if not rows:
         await update.message.reply_text(messages.EXPENSE_NO_CREDITS, reply_markup=expense_menu())
         return ConversationHandler.END
