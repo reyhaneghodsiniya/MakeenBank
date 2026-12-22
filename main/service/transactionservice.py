@@ -56,6 +56,11 @@ class TransactionService(BaseServices):
         else:
             async with self.get_connection_and_transaction() as conn:
                 await self._change_balance(user_id, amount, "deposit", conn)
+            await self.notify_user(
+                user_id,
+             "واریز موفق",
+             f"مبلغ {amount} تومان با موفقیت به حساب شما واریز شد."
+            )
                 
     async def withdraw(self, user_id, amount, conn=None):
         self._validate_amount(amount)
@@ -66,6 +71,12 @@ class TransactionService(BaseServices):
             async with self.get_connection_and_transaction() as conn:
                 await self._check_balance(user_id, amount, conn)
                 await self._change_balance(user_id, amount, "withdraw", conn)
+            await self.notify_user(
+                user_id,
+             "برداشت موفق",
+             f"مبلغ {amount} تومان با موفقیت از حساب شما برداشت شد."
+            )
+
     async def transfer(self, user_id, account_number, amount, conn=None):
         self._validate_amount(amount)
         receiver = await self.user_repository.get_user_by_accountnumber(account_number, conn=conn)
