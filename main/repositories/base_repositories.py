@@ -100,7 +100,7 @@ class BaseRepositories:
             conn=conn
         )
     async def update(self, attribute, value, data,conn=None):
-        columns = ", ".join(f"{column} = %s" for column in data)
+        columns = " AND ".join(f"{column} = %s" for column in data)
         values =  (value,)+tuple(data.values())
         return await self.commit(
             f'''
