@@ -1,3 +1,7 @@
+import os
+import aiosmtplib
+from email.message import EmailMessage
+
 VALID_PAYMENT_CATEGORIES = {
     "mobile_charge",
     "bill_payment",
@@ -11,6 +15,25 @@ class TransactionService(BaseServices):
         super().__init__(pool)
         self.user_repository = user_repository 
         self.transaction_repository = transaction_repository
+
+    async def send_email(self, receiver_email, subject, body):
+        message = EmailMessage()
+        message["From"] = os.getenv("EMAIL_ADDRESS")
+        message["To"] = receiver_email
+        message["Subject"] = subject
+        message.set_content(body, charset="utf-8")
+        await aiosmtplib.send(
+            message,
+            hostname="smtp.gmail.com",
+            port=465,
+            use_tls=True,
+            username=os.getenv("EMAIL_ADDRESS"),
+            password=os.getenv("EMAIL_PASSWORD")
+        )
+    async def notify_user(self, user_id, subject, body):
+        email = await self.user_repository.get_user_email(user_id)
+        if email:
+            await self.send_email(email, subject, body)
 
     def _validate_amount(self, amount):
         if amount <= 0:

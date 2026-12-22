@@ -34,7 +34,6 @@ class ExpenseService(BaseService):
                 raise ValueError("Expense not found or creator is not authorized.")
 
             await self.expense_repository.delete_shared_expense(data,conn=conn)
-    
     async def validate_expense(self,expense_id, conn=None):
         expense=await self.expense_repository.get_expense_by_id(expense_id,conn)
         participants= await  self.expense_participant_repository.get_participants_by_expense_id(expense_id,conn)
