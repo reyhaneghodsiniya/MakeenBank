@@ -1,15 +1,16 @@
 CREATE TYPE transaction_type_enum AS ENUM (
     'deposit',
     'withdraw',
-    'transfer',
-	'payment'
+    'transfer'
 );
 
 CREATE TYPE transaction_category_enum AS ENUM (
-    'mobile_charge',
-    'bill_payment',
-    'internet_package',
-    'gift_card',
+    'food',
+    'shopping',
+    'transport',
+    'health',
+    'services',
+    'cash_withdrawal',
     'other'
 );
 
