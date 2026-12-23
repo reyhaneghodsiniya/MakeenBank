@@ -26,7 +26,7 @@ def normalize_number(text: str) -> str:
 def format_transaction(t) -> str:
     kind = messages.TRANSACTION_TYPES.get(t.transaction_type, t.transaction_type)
     if t.transaction_category:
-        kind += f" ({messages.PAYMENT_CATEGORIES.get(t.transaction_category, t.transaction_category)})"
+        kind += f" ({messages.WITHDRAW_CATEGORIES.get(t.transaction_category, t.transaction_category)})"
     return f"#{t.transaction_id} | {kind} | {t.amount:,.2f} | {t.created_at:%Y-%m-%d %H:%M}"
 
 
@@ -57,6 +57,29 @@ def parse_amount(text: str):
         return None
     return amount
 
+# ایمیل: ستون email در دیتابیس VARCHAR(254) است؛ بخش قبل از @ حداکثر ۶۴ کاراکتر
+MAX_EMAIL_LENGTH = 254
+MAX_EMAIL_LOCAL_LENGTH = 64
+_EMAIL_PATTERN = re.compile(
+    r"[a-z0-9._%+-]+@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}"
+)
+
+
+def parse_email(text: str):
+    """متن کاربر را به یک ایمیل استاندارد تبدیل می‌کند؛ اگر نامعتبر بود None برمی‌گرداند.
+
+    ایمیل حروف کوچک می‌شود، تا «Ali@Mail.com» و «ali@mail.com» دو ایمیل متفاوت حساب نشوند
+    (ستون email در دیتابیس UNIQUE است).
+    """
+    email = text.strip().lower()
+    if len(email) > MAX_EMAIL_LENGTH or ".." in email:
+        return None
+    if not _EMAIL_PATTERN.fullmatch(email):
+        return None
+    local_part = email.split("@")[0]
+    if len(local_part) > MAX_EMAIL_LOCAL_LENGTH or local_part.startswith(".") or local_part.endswith("."):
+        return None
+    return email
 
 MIN_HISTORY_YEAR = 2000
 _DATE_PATTERN = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")

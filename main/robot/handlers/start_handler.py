@@ -2,7 +2,7 @@ from telegram import Update
 from telegram.ext import ContextTypes, ConversationHandler
 
 from main.robot import messages
-from main.robot.states import LOGIN_PIN,REGISTER_PIN
+from main.robot.states import LOGIN_PIN, REGISTER_EMAIL
 
 
 async def start_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -25,7 +25,7 @@ async def start_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text(messages.ACCOUNT_INACTIVE)
         return ConversationHandler.END
 
-    status == "register"
-    # TODO (قدم‌های بعد): به‌جای پایان دادن، کاربر را به حالت REGISTER_PIN ببریم
+       # status == "register": ثبت‌نام از ایمیل شروع می‌شود، بعد PIN
     await update.message.reply_text(messages.NOT_REGISTERED)
-    return REGISTER_PIN
+    await update.message.reply_text(messages.ASK_EMAIL)
+    return REGISTER_EMAIL

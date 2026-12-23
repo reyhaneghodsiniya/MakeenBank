@@ -1,4 +1,4 @@
-"""مشاهده پروفایل: شماره حساب، موجودی و تاریخ ساخت حساب (PIN هرگز نمایش داده نمی‌شود)."""
+"""مشاهده پروفایل: شماره حساب، ایمیل، موجودی و تاریخ ساخت حساب (PIN هرگز نمایش داده نمی‌شود)."""
 
 from telegram import Update
 from telegram.ext import ContextTypes, ConversationHandler
@@ -22,11 +22,12 @@ async def show_profile(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return ConversationHandler.END
 
     # ترتیب ستون‌ها همان ترتیب get_profile در user_repositories است
-    account_number, balance, created_at = rows[0]
+    account_number, balance, created_at, email = rows[0]
 
     await update.message.reply_text(
         messages.PROFILE.format(
             account_number=account_number,
+            email=email or messages.EMAIL_NOT_SET,
             balance=f"{balance:,.2f}",
             created_at=f"{created_at:%Y-%m-%d %H:%M}",
         ),

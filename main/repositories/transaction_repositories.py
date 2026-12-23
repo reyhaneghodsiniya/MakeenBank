@@ -53,6 +53,7 @@ class TransactionRepositories(BaseRepositories):
         return await self.count('user_id',user_id,conn)
     
     async def get_recent_transactions(self, user_id,conn=None):
+        
         return await self.fetchall_model(
             """
                 SELECT * FROM transactions WHERE user_id = %s

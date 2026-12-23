@@ -12,6 +12,8 @@ from telegram.ext import (
 )
 
 from main.database.connection import pool
+from main.repositories.expenseparticipants_repository import ExpenseParticipantsRepository
+from main.repositories.shared_expanse_repository import SharedExpensesRepository
 from main.repositories.transaction_repositories import TransactionRepositories
 from main.repositories.user_repositories import UserRepositories
 from main.robot.handlers.admin_handlers.common import switch_to_admin_menu, switch_to_user_menu
@@ -27,16 +29,61 @@ from main.robot.handlers.admin_handlers.show_users import show_users
 from main.robot.handlers.cancel_handler import cancel_handler, logout_handler
 from main.robot.handlers.error_handler import error_handler
 from main.robot.handlers.login_handler import receive_login_pin
-from main.robot.handlers.register_handler import receive_register_pin
+from main.robot.handlers.register_handler import receive_register_email,receive_register_pin
 from main.robot.handlers.start_handler import start_handler
 from main.robot.handlers.unknown_handler import unknown_handler
 from main.robot.handlers.user_handlers.deposit import receive_deposit_amount, start_deposit
-from main.robot.handlers.user_handlers.payment import (
-    back_to_payment_menu,
-    receive_payment_amount,
-    receive_payment_category,
-    start_payment,
+from main.robot.handlers.user_handlers.expense import (
+    show_expense_credits,
+    show_expense_debts,
+    start_expense,
 )
+from main.robot.handlers.user_handlers.expense_create import (
+    cancel_expense_new,
+    confirm_expense,
+    finish_expense_participants,
+    receive_expense_account,
+    receive_expense_amount,
+    receive_expense_own_share,
+    remind_expense_confirm,
+    start_expense_new,
+)
+
+from main.robot.handlers.user_handlers.expense_pay import (
+    cancel_expense_pay,
+    confirm_expense_pay,
+    receive_expense_pay_id,
+    remind_expense_pay_confirm,
+    start_expense_pay,
+)
+
+from main.robot.handlers.user_handlers.expense_manage import (
+    cancel_expense_delete,
+    confirm_expense_delete,
+    receive_expense_delete_id,
+    remind_expense_delete_confirm,
+    show_my_expenses,
+    start_expense_delete,
+)
+from main.robot.handlers.user_handlers.expense_edit import (
+    cancel_expense_edit,
+    change_total_no,
+    change_total_yes,
+    confirm_expense_edit,
+    edit_add,
+    edit_remove,
+    edit_share,
+    receive_expense_edit_account,
+    receive_expense_edit_amount,
+    receive_expense_edit_id,
+    receive_expense_edit_total,
+    remind_expense_edit_confirm,
+    remind_expense_edit_menu,
+    remind_expense_edit_total,
+    save_expense_edit,
+    start_expense_edit,
+)
+
 from main.robot.handlers.user_handlers.show_balance import show_balance
 from main.robot.handlers.user_handlers.show_profile import show_profile
 from main.robot.handlers.user_handlers.transaction_history import (
@@ -55,7 +102,12 @@ from main.robot.handlers.user_handlers.transfer import (
     receive_transfer_amount,
     start_transfer,
 )
-from main.robot.handlers.user_handlers.withdraw import receive_withdraw_amount, start_withdraw
+from main.robot.handlers.user_handlers.withdraw import (
+    back_to_withdraw_category,
+    receive_withdraw_amount,
+    receive_withdraw_category,
+    start_withdraw,
+)
 from main.robot import messages
 from main.robot.states import (
     ADMIN_ACTIVATE,
@@ -63,8 +115,7 @@ from main.robot.states import (
     ADMIN_TRANSACTION_ID,
     DEPOSIT_AMOUNT,
     LOGIN_PIN,
-    PAYMENT_AMOUNT,
-    PAYMENT_CATEGORY,
+    REGISTER_EMAIL,
     REGISTER_PIN,
     TRANSFER_ACCOUNT,
     TRANSFER_AMOUNT,
@@ -72,7 +123,27 @@ from main.robot.states import (
     HISTORY_START_DATE,
     HISTORY_END_DATE,
     USER_TRANSACTION_ID,
+    EXPENSE_ACCOUNT,
+    EXPENSE_AMOUNT,
+    EXPENSE_CONFIRM,
+    EXPENSE_OWN_SHARE,
+    EXPENSE_PAY_ID,
+    EXPENSE_PAY_CONFIRM,
+    EXPENSE_DELETE_ID,
+    EXPENSE_DELETE_CONFIRM,
+    EXPENSE_EDIT_ID,
+    EXPENSE_EDIT_ASK_TOTAL,
+    EXPENSE_EDIT_TOTAL,
+    EXPENSE_EDIT_MENU,
+    EXPENSE_EDIT_ACCOUNT,
+    EXPENSE_EDIT_AMOUNT,
+    EXPENSE_EDIT_CONFIRM,
+    WITHDRAW_CATEGORY,
+
 )
+from main.service.emailservice import EmailService
+from main.robot.handlers.user_handlers.expense_chart import show_expense_chart
+from main.service.sharedexpenseservice import ExpenseService
 from main.service.transactionservice import TransactionService
 from main.service.usersevice import UserService
 
@@ -107,6 +178,10 @@ def build_application() -> Application:
 
     user_repository = UserRepositories(pool)
     transaction_repository = TransactionRepositories(pool)
+    shared_expense_repository = SharedExpensesRepository(pool)
+    expense_participant_repository = ExpenseParticipantsRepository(pool)
+    # سرویس ایمیل را یک‌بار می‌سازیم و به سرویس‌هایی که ایمیل می‌فرستند می‌دهیم
+    email_service = EmailService()
 
     request = HTTPXRequest(
     connect_timeout=30,
@@ -125,11 +200,21 @@ def build_application() -> Application:
     )
 
     # سرویس‌ها یک‌بار ساخته می‌شوند و handlerها از bot_data آن‌ها را برمی‌دارند
-    application.bot_data["user_service"] = UserService(pool, user_repository)
-    application.bot_data["transaction_service"] = TransactionService(
-        pool, user_repository, transaction_repository
+    user_service = UserService(pool, user_repository, email_service)
+    transaction_service = TransactionService(
+        pool, user_repository, transaction_repository, email_service
     )
-
+    application.bot_data["user_service"] = user_service
+    application.bot_data["transaction_service"] = transaction_service
+    # سرویس دنگ از همان transaction_service استفاده می‌کند (برداشت و انتقال پول)
+    application.bot_data["expense_service"] = ExpenseService(
+        pool,
+        shared_expense_repository,
+        expense_participant_repository,
+        transaction_service,
+        user_repository,
+        email_service,
+    )
     # ربات بانکی فقط در چت خصوصی کار می‌کند، نه در گروه.
     # UpdateType.MESSAGE یعنی پیام‌های «ویرایش‌شده» نادیده گرفته شوند (تا ویرایش مبلغ، عملیات را تکرار نکند)
     private = filters.ChatType.PRIVATE & filters.UpdateType.MESSAGE
@@ -141,6 +226,9 @@ def build_application() -> Application:
         states={
             LOGIN_PIN: [
                 MessageHandler(private & filters.TEXT & ~filters.COMMAND, receive_login_pin)
+            ],
+            REGISTER_EMAIL: [
+                MessageHandler(private & filters.TEXT & ~filters.COMMAND, receive_register_email)
             ],
             REGISTER_PIN: [
                 MessageHandler(private & filters.TEXT & ~filters.COMMAND, receive_register_pin)
@@ -160,17 +248,32 @@ def build_application() -> Application:
 
     states = {
         DEPOSIT_AMOUNT: receive_deposit_amount,
+        WITHDRAW_CATEGORY: receive_withdraw_category,
         WITHDRAW_AMOUNT: receive_withdraw_amount,
         TRANSFER_ACCOUNT: receive_transfer_account,
         TRANSFER_AMOUNT: receive_transfer_amount,
-        PAYMENT_CATEGORY: receive_payment_category,
-        PAYMENT_AMOUNT: receive_payment_amount,
         ADMIN_DEACTIVATE: receive_deactivate_account,
         ADMIN_ACTIVATE: receive_activate_account,
         ADMIN_TRANSACTION_ID: receive_transaction_id,
         HISTORY_START_DATE: receive_history_start_date,
         HISTORY_END_DATE: receive_history_end_date,
         USER_TRANSACTION_ID: receive_user_transaction_id,
+        EXPENSE_OWN_SHARE: receive_expense_own_share,
+        EXPENSE_ACCOUNT: receive_expense_account,
+        EXPENSE_AMOUNT: receive_expense_amount,
+        EXPENSE_CONFIRM: remind_expense_confirm,
+        EXPENSE_PAY_ID: receive_expense_pay_id,
+        EXPENSE_PAY_CONFIRM: remind_expense_pay_confirm,
+        EXPENSE_DELETE_ID: receive_expense_delete_id,
+        EXPENSE_DELETE_CONFIRM: remind_expense_delete_confirm,
+        EXPENSE_EDIT_ID: receive_expense_edit_id,
+        EXPENSE_EDIT_ASK_TOTAL: remind_expense_edit_total,
+        EXPENSE_EDIT_TOTAL: receive_expense_edit_total,
+        EXPENSE_EDIT_MENU: remind_expense_edit_menu,
+        EXPENSE_EDIT_ACCOUNT: receive_expense_edit_account,
+        EXPENSE_EDIT_AMOUNT: receive_expense_edit_amount,
+        EXPENSE_EDIT_CONFIRM: remind_expense_edit_confirm,
+    
     }
     menu_conversation = ConversationHandler(
         entry_points=[
@@ -179,10 +282,33 @@ def build_application() -> Application:
             button(messages.BUTTON_DEPOSIT, start_deposit),
             button(messages.BUTTON_WITHDRAW, start_withdraw),
             button(messages.BUTTON_TRANSFER, start_transfer),
-            button(messages.BUTTON_PAYMENT, start_payment),
-            button(messages.BUTTON_BACK_PREVIOUS, back_to_payment_menu),
+            button(messages.BUTTON_CHART, show_expense_chart),
+            button(messages.BUTTON_BACK_PREVIOUS, back_to_withdraw_category),
 
             button(messages.BUTTON_HISTORY, start_history),
+            button(messages.BUTTON_EXPENSE, start_expense),
+            button(messages.BUTTON_EXPENSE_NEW, start_expense_new),
+            button(messages.BUTTON_EXPENSE_MINE, show_my_expenses),
+            button(messages.BUTTON_EXPENSE_DELETE, start_expense_delete),
+            button(messages.BUTTON_EXPENSE_DELETE_CONFIRM, confirm_expense_delete),
+            button(messages.BUTTON_EXPENSE_DELETE_CANCEL, cancel_expense_delete),
+            button(messages.BUTTON_EXPENSE_EDIT, start_expense_edit),
+            button(messages.BUTTON_EXPENSE_EDIT_YES, change_total_yes),
+            button(messages.BUTTON_EXPENSE_EDIT_NO, change_total_no),
+            button(messages.BUTTON_EXPENSE_EDIT_SHARE, edit_share),
+            button(messages.BUTTON_EXPENSE_EDIT_ADD, edit_add),
+            button(messages.BUTTON_EXPENSE_EDIT_REMOVE, edit_remove),
+            button(messages.BUTTON_EXPENSE_EDIT_SAVE, save_expense_edit),
+            button(messages.BUTTON_EXPENSE_EDIT_CONFIRM, confirm_expense_edit),
+            button(messages.BUTTON_EXPENSE_EDIT_CANCEL, cancel_expense_edit),
+            button(messages.BUTTON_EXPENSE_FINISH, finish_expense_participants),
+            button(messages.BUTTON_EXPENSE_CONFIRM, confirm_expense),
+            button(messages.BUTTON_EXPENSE_CANCEL, cancel_expense_new),
+            button(messages.BUTTON_EXPENSE_DEBTS, show_expense_debts),
+            button(messages.BUTTON_EXPENSE_CREDITS, show_expense_credits),
+            button(messages.BUTTON_EXPENSE_PAY, start_expense_pay),
+            button(messages.BUTTON_EXPENSE_PAY_CONFIRM, confirm_expense_pay),
+            button(messages.BUTTON_EXPENSE_PAY_CANCEL, cancel_expense_pay),
             button(messages.BUTTON_HISTORY_MONTH, show_month_history),
             button(messages.BUTTON_HISTORY_CUSTOM, start_custom_history),
             button(messages.BUTTON_HISTORY_ALL, show_all_user_history),
