@@ -1,7 +1,7 @@
 import os
 import asyncio
 import logging
-
+from concurrent.futures import ThreadPoolExecutor
 import httpx
 
 logger = logging.getLogger(__name__)
@@ -14,6 +14,8 @@ class EmailService:
         self.script_secret = os.getenv("EMAIL_SCRIPT_SECRET")
         # کارهای ارسال در حال اجرا؛ نگه‌شان می‌داریم تا پایتون وسط کار حذفشان نکند
         self._tasks = set()
+                # نخ‌های مخصوص ایمیل، تا ارسال کند ایمیل بقیه‌ی ربات را معطل نکند
+        self._executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="email")
 
     def _send_email(self, to_email, subject, body):
         response = httpx.post(
@@ -40,6 +42,7 @@ class EmailService:
 
     async def _send_in_background(self, to_email, subject, body):
         try:
-            await asyncio.to_thread(self._send_email, to_email, subject, body)
+            loop = asyncio.get_running_loop()
+            await loop.run_in_executor(self._executor, self._send_email, to_email, subject, body)
         except Exception:
             logger.exception("Sending email failed")
