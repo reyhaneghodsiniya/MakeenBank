@@ -7,7 +7,7 @@ def user_menu(with_admin_switch=False):
     keyboard = [
         [KeyboardButton(messages.BUTTON_BALANCE),KeyboardButton(messages.BUTTON_PROFILE)],
         [KeyboardButton(messages.BUTTON_DEPOSIT), KeyboardButton(messages.BUTTON_WITHDRAW)],
-        [KeyboardButton(messages.BUTTON_TRANSFER), KeyboardButton(messages.BUTTON_PAYMENT)],
+        [KeyboardButton(messages.BUTTON_TRANSFER)]
         [KeyboardButton(messages.BUTTON_HISTORY),KeyboardButton(messages.BUTTON_EXPENSE)],
     ]
 
@@ -20,16 +20,6 @@ def user_menu(with_admin_switch=False):
         keyboard,
         resize_keyboard=True
     )
-
-
-def payment_menu():
-    keyboard = [[KeyboardButton(title)] for title in messages.PAYMENT_CATEGORIES.values()]
-    keyboard.append([KeyboardButton(messages.BUTTON_BACK)])
-    return ReplyKeyboardMarkup(keyboard, resize_keyboard=True)
-
-def payment_amount_menu():
-    """کیبورد مرحله وارد کردن مبلغ پرداخت: فقط «بازگشت به منوی قبلی»."""
-    return ReplyKeyboardMarkup([[KeyboardButton(messages.BUTTON_BACK_PREVIOUS)]], resize_keyboard=True)
 
 def withdraw_category_menu():
     """کیبورد انتخاب دسته‌بندی برداشت: هر دو دسته در یک ردیف."""

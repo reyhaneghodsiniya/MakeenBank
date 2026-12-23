@@ -7,6 +7,10 @@ ASK_EMAIL = "ایمیل خود را وارد کنید (اعلان تراکنش�
 INVALID_EMAIL = "ایمیل نامعتبر است. یک ایمیل درست، مثل name@example.com، وارد کنید."
 EMAIL_ALREADY_USED = "این ایمیل قبلاً برای حساب دیگری ثبت شده است. ایمیل دیگری وارد کنید."
 ASK_REGISTER_PIN = "ایمیل ثبت شد ✅\nحالا یک PIN ده‌رقمی عددی انتخاب و ارسال کنید."
+REGISTER_SUCCESS = (
+    "ثبت‌نام با موفقیت انجام شد ✅\n"
+    "شماره حساب شما: {account_number}"
+)
 REGISTER_EMAIL_LOST = "اطلاعات ثبت‌نام شما از بین رفته است. دوباره ایمیل خود را وارد کنید."
 ALREADY_REGISTERED = "این حساب قبلاً ثبت‌نام شده است. برای ورود /start را بزنید."
 ACCOUNT_INACTIVE = "حساب شما غیرفعال است. لطفاً با پشتیبانی تماس بگیرید."
@@ -34,12 +38,7 @@ SELF_TRANSFER = "انتقال به حساب خودتان ممکن نیست. شم
 ASK_TRANSFER_AMOUNT = "مبلغ انتقال را وارد کنید.\nبرای لغو /cancel را بزنید."
 TRANSFER_SUCCESS = "انتقال انجام شد ✅\nموجودی جدید: {balance}"
 
-ASK_PAYMENT_CATEGORY = "نوع پرداخت را انتخاب کنید. برای لغو /cancel را بزنید."
 INVALID_CATEGORY = "لطفاً یکی از گزینه‌های کیبورد را انتخاب کنید یا /cancel را بزنید."
-ASK_PAYMENT_AMOUNT = "مبلغ پرداخت را وارد کنید.\nبرای لغو /cancel را بزنید."
-PAYMENT_SUCCESS = "پرداخت انجام شد ✅\nموجودی جدید: {balance}"
-
-# دکمه‌های منوی تاریخچه تراکنش‌ها
 HISTORY_TITLE = "📜 تاریخچه تراکنش‌ها:"
 BUTTON_HISTORY_MONTH = "یک ماه اخیر"
 BUTTON_HISTORY_CUSTOM = "انتخاب بازه دلخواه"
@@ -90,13 +89,6 @@ TRANSACTION_NOT_FOUND = "تراکنشی با این شماره پیدا نشد. 
 
 # نام فارسی نوع تراکنش و دسته پرداخت (کلیدها همان مقادیر enum دیتابیس‌اند)
 TRANSACTION_TYPES = {"deposit": "واریز", "withdraw": "برداشت", "transfer": "انتقال", "payment": "پرداخت"}
-PAYMENT_CATEGORIES = {
-    "mobile_charge": "شارژ موبایل",
-    "bill_payment": "پرداخت قبض",
-    "internet_package": "بسته اینترنت",
-    "gift_card": "کارت هدیه",
-    "other": "سایر",
-}
 
 # متن دکمه‌ها؛ فایل‌های keyboards از همین‌جا می‌خوانند
 BUTTON_BALANCE = "مشاهده موجودی"
@@ -112,7 +104,6 @@ EMAIL_NOT_SET = "ثبت نشده"  # برای کاربرانی که قبل از 
 BUTTON_DEPOSIT = "واریز وجه"
 BUTTON_WITHDRAW = "برداشت وجه"
 BUTTON_TRANSFER = "انتقال وجه"
-BUTTON_PAYMENT = "پرداخت"
 BUTTON_HISTORY = "تاریخچه تراکنش‌ها"
 BUTTON_EXPENSE = "دنگ"
 EXPENSE_MENU = "💸 دنگ (هزینه مشترک)\nیکی از گزینه‌ها را انتخاب کنید."
@@ -263,7 +254,7 @@ MENU_BUTTONS = [
     BUTTON_EXPENSE_EDIT_CANCEL,
     BUTTON_EXPENSE_DELETE, BUTTON_EXPENSE_DELETE_CONFIRM, BUTTON_EXPENSE_DELETE_CANCEL,
     BUTTON_EXPENSE_MINE,
-    BUTTON_BALANCE,BUTTON_PROFILE, BUTTON_DEPOSIT, BUTTON_WITHDRAW, BUTTON_TRANSFER, BUTTON_PAYMENT,
+    BUTTON_BALANCE,BUTTON_PROFILE, BUTTON_DEPOSIT, BUTTON_WITHDRAW, BUTTON_TRANSFER,
     BUTTON_HISTORY,BUTTON_EXPENSE, BUTTON_EXPENSE_NEW, BUTTON_EXPENSE_FINISH,BUTTON_EXPENSE_CONFIRM,
     BUTTON_EXPENSE_CANCEL, BUTTON_EXPENSE_DEBTS, BUTTON_EXPENSE_CREDITS,BUTTON_EXPENSE_PAY, BUTTON_EXPENSE_PAY_CONFIRM, BUTTON_EXPENSE_PAY_CANCEL, BUTTON_LOGOUT, BUTTON_USERS, BUTTON_ALL_TRANSACTIONS,BUTTON_RECENT_TRANSACTIONS,
     BUTTON_SEARCH_TRANSACTION, BUTTON_ACTIVATE, BUTTON_DEACTIVATE,BUTTON_HISTORY_MONTH, BUTTON_HISTORY_CUSTOM,

@@ -83,12 +83,7 @@ from main.robot.handlers.user_handlers.expense_edit import (
     save_expense_edit,
     start_expense_edit,
 )
-from main.robot.handlers.user_handlers.payment import (
-    back_to_payment_menu,
-    receive_payment_amount,
-    receive_payment_category,
-    start_payment,
-)
+
 from main.robot.handlers.user_handlers.show_balance import show_balance
 from main.robot.handlers.user_handlers.show_profile import show_profile
 from main.robot.handlers.user_handlers.transaction_history import (
@@ -120,8 +115,6 @@ from main.robot.states import (
     ADMIN_TRANSACTION_ID,
     DEPOSIT_AMOUNT,
     LOGIN_PIN,
-    PAYMENT_AMOUNT,
-    PAYMENT_CATEGORY,
     REGISTER_EMAIL,
     REGISTER_PIN,
     TRANSFER_ACCOUNT,
@@ -258,8 +251,6 @@ def build_application() -> Application:
         WITHDRAW_AMOUNT: receive_withdraw_amount,
         TRANSFER_ACCOUNT: receive_transfer_account,
         TRANSFER_AMOUNT: receive_transfer_amount,
-        PAYMENT_CATEGORY: receive_payment_category,
-        PAYMENT_AMOUNT: receive_payment_amount,
         ADMIN_DEACTIVATE: receive_deactivate_account,
         ADMIN_ACTIVATE: receive_activate_account,
         ADMIN_TRANSACTION_ID: receive_transaction_id,
@@ -290,7 +281,6 @@ def build_application() -> Application:
             button(messages.BUTTON_DEPOSIT, start_deposit),
             button(messages.BUTTON_WITHDRAW, start_withdraw),
             button(messages.BUTTON_TRANSFER, start_transfer),
-            button(messages.BUTTON_PAYMENT, start_payment),
             button(messages.BUTTON_BACK_PREVIOUS, back_to_withdraw_category),
 
             button(messages.BUTTON_HISTORY, start_history),
