@@ -202,15 +202,16 @@ def build_application() -> Application:
     email_service = EmailService()
 
     def ipv4_request():
-        # آدرس 0.0.0.0 یعنی اتصال‌ها فقط از IPv4 باز شوند (IPv6 این سرور کار نمی‌کند)
+        # فقط IPv4؛ اگر اتصال برقرار نشد، تا ۳ بار دیگر تلاش می‌شود
         return HTTPXRequest(
-            connect_timeout=30,
+            connect_timeout=5,
             read_timeout=30,
             write_timeout=30,
             pool_timeout=30,
-            httpx_kwargs={"transport": httpx.AsyncHTTPTransport(local_address="0.0.0.0")},
+            httpx_kwargs={
+                "transport": httpx.AsyncHTTPTransport(local_address="0.0.0.0", retries=3)
+            },
         )
-
     application = (
         Application.builder()
         .token(token)
