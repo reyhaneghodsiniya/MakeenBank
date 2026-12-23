@@ -142,6 +142,7 @@ from main.robot.states import (
 
 )
 from main.service.emailservice import EmailService
+from main.robot.handlers.user_handlers.expense_chart import show_expense_chart
 from main.service.sharedexpenseservice import ExpenseService
 from main.service.transactionservice import TransactionService
 from main.service.usersevice import UserService
@@ -281,6 +282,7 @@ def build_application() -> Application:
             button(messages.BUTTON_DEPOSIT, start_deposit),
             button(messages.BUTTON_WITHDRAW, start_withdraw),
             button(messages.BUTTON_TRANSFER, start_transfer),
+            button(messages.BUTTON_CHART, show_expense_chart),
             button(messages.BUTTON_BACK_PREVIOUS, back_to_withdraw_category),
 
             button(messages.BUTTON_HISTORY, start_history),
