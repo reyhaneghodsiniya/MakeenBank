@@ -177,6 +177,7 @@ BUTTON_RECENT_TRANSACTIONS = "تراکنش‌های اخیر"
 BUTTON_SEARCH_TRANSACTION = "جستجوی تراکنش"
 BUTTON_ACTIVATE = "فعال‌سازی کاربر"
 BUTTON_DEACTIVATE = "غیرفعال‌سازی کاربر"
+
 BUTTON_EXPENSE_MINE = "📂 دنگ‌های من"
 MY_EXPENSES_TITLE = "📂 دنگ‌هایی که ساخته‌اید:"
 MY_EXPENSES_EMPTY = "شما هنوز دنگی نساخته‌اید."
@@ -185,6 +186,7 @@ MY_EXPENSE_LINE = "• {who}: {amount} {status}"
 MY_EXPENSE_OWN = "(سهم خودتان)"
 MY_EXPENSE_PAID = "✅ پرداخت شده"
 MY_EXPENSE_UNPAID = "⏳ پرداخت نشده"
+
 BUTTON_EXPENSE_DELETE = "🗑 حذف دنگ"
 BUTTON_EXPENSE_DELETE_CONFIRM = "✅ تأیید حذف"
 BUTTON_EXPENSE_DELETE_CANCEL = "❌ انصراف از حذف"
@@ -197,9 +199,56 @@ EXPENSE_DELETE_FAILED = "حذف ممکن نیست: دنگ دیگر وجود ند
 EXPENSE_DELETED = "دنگ #{expense_id} حذف شد ✅\nموجودی جدید: {balance}"
 EXPENSE_DELETE_CANCELLED = "حذف لغو شد."
 
+BUTTON_EXPENSE_EDIT = "✏️ ویرایش دنگ"
+BUTTON_EXPENSE_EDIT_YES = "بله، مبلغ کل تغییر کند"
+BUTTON_EXPENSE_EDIT_NO = "خیر، مبلغ کل ثابت بماند"
+BUTTON_EXPENSE_EDIT_SHARE = "تغییر سهم"
+BUTTON_EXPENSE_EDIT_ADD = "افزودن نفر"
+BUTTON_EXPENSE_EDIT_REMOVE = "حذف نفر"
+BUTTON_EXPENSE_EDIT_SAVE = "💾 ذخیره تغییرات"
+BUTTON_EXPENSE_EDIT_CONFIRM = "✅ تأیید ویرایش"
+BUTTON_EXPENSE_EDIT_CANCEL = "❌ انصراف از ویرایش"
+ASK_EXPENSE_EDIT_ID = "شماره دنگی را که می‌خواهید ویرایش کنید وارد کنید."
+ASK_EXPENSE_EDIT_CHANGE_TOTAL = "مبلغ کل فعلی: {total}\nمی‌خواهید مبلغ کل تغییر کند؟"
+ASK_EXPENSE_EDIT_TOTAL = "مبلغ کل جدید را وارد کنید."
+ASK_EXPENSE_EDIT_SHARE_ACCOUNT = "شماره حساب کسی را که سهمش تغییر می‌کند وارد کنید (برای سهم خودتان، شماره حساب خودتان)."
+ASK_EXPENSE_EDIT_ADD_ACCOUNT = "شماره حساب نفر جدید را وارد کنید."
+ASK_EXPENSE_EDIT_REMOVE_ACCOUNT = "شماره حساب کسی را که می‌خواهید حذف شود وارد کنید."
+EXPENSE_EDIT_STATE = "ویرایش دنگ #{expense_id}\nمبلغ کل: {total}\n{lines}\n\n{status}"
+EXPENSE_EDIT_REMAINING = "⚠️ {amount} از مبلغ کل هنوز بین افراد تقسیم نشده است."
+EXPENSE_EDIT_OVER = "⚠️ جمع سهم‌ها {amount} بیشتر از مبلغ کل است."
+EXPENSE_EDIT_BALANCED = "✅ جمع سهم‌ها با مبلغ کل برابر است."
+EXPENSE_EDIT_MISMATCH = "اول سهم‌ها را طوری تنظیم کنید که جمعشان برابر مبلغ کل شود."
+EXPENSE_EDIT_NEED_PARTICIPANT = "حداقل یک نفر غیر از خودتان باید در دنگ باشد. اگر دنگ را نمی‌خواهید، حذفش کنید."
+EXPENSE_EDIT_NO_CHANGE = "هنوز چیزی تغییر نکرده است."
+EXPENSE_EDIT_NOT_IN = "این شماره حساب در این دنگ نیست. دوباره وارد کنید."
+EXPENSE_EDIT_CANNOT_REMOVE_SELF = "خودتان را نمی‌توانید حذف کنید. شماره حساب دیگری وارد کنید."
+EXPENSE_EDIT_FULL = "حداکثر {max} نفر می‌توانند در یک دنگ باشند."
+EXPENSE_EDIT_HAS_PAID = "کسی سهمش را در این دنگ پرداخته، پس قابل ویرایش نیست. شماره دیگری وارد کنید یا انصراف دهید."
+EXPENSE_EDIT_WILL_WITHDRAW = "مبلغ {amount} از حساب شما کم می‌شود."
+EXPENSE_EDIT_WILL_DEPOSIT = "مبلغ {amount} به حساب شما برمی‌گردد."
+EXPENSE_EDIT_NO_MONEY = "موجودی شما تغییری نمی‌کند."
+EXPENSE_EDIT_SUMMARY = "{money}\nتغییرات ذخیره شود؟"
+EXPENSE_EDIT_USE_BUTTONS = "برای ادامه از دکمه‌ها استفاده کنید."
+EXPENSE_EDIT_INSUFFICIENT = "موجودی شما برای افزایش مبلغ کافی نیست."
+EXPENSE_EDIT_FAILED = "ویرایش انجام نشد: دنگ دیگر وجود ندارد یا کسی سهمش را پرداخته است."
+EXPENSE_EDITED = "دنگ #{expense_id} ویرایش شد ✅\nموجودی شما: {balance}"
+EXPENSE_EDIT_CANCELLED = "ویرایش لغو شد."
+
 MENU_BUTTONS = [
-    BUTTON_EXPENSE_MINE,BUTTON_BALANCE,BUTTON_PROFILE, BUTTON_DEPOSIT, BUTTON_WITHDRAW, BUTTON_TRANSFER, BUTTON_PAYMENT,
-    BUTTON_HISTORY,BUTTON_EXPENSE, BUTTON_EXPENSE_NEW, BUTTON_EXPENSE_FINISH,BUTTON_EXPENSE_CONFIRM,BUTTON_EXPENSE_DELETE, BUTTON_EXPENSE_DELETE_CONFIRM, BUTTON_EXPENSE_DELETE_CANCEL,
+    BUTTON_EXPENSE_EDIT,
+    BUTTON_EXPENSE_EDIT_YES,
+    BUTTON_EXPENSE_EDIT_NO,
+    BUTTON_EXPENSE_EDIT_SHARE,
+    BUTTON_EXPENSE_EDIT_ADD,
+    BUTTON_EXPENSE_EDIT_REMOVE,
+    BUTTON_EXPENSE_EDIT_SAVE,
+    BUTTON_EXPENSE_EDIT_CONFIRM,
+    BUTTON_EXPENSE_EDIT_CANCEL,
+    BUTTON_EXPENSE_DELETE, BUTTON_EXPENSE_DELETE_CONFIRM, BUTTON_EXPENSE_DELETE_CANCEL,
+    BUTTON_EXPENSE_MINE,
+    BUTTON_BALANCE,BUTTON_PROFILE, BUTTON_DEPOSIT, BUTTON_WITHDRAW, BUTTON_TRANSFER, BUTTON_PAYMENT,
+    BUTTON_HISTORY,BUTTON_EXPENSE, BUTTON_EXPENSE_NEW, BUTTON_EXPENSE_FINISH,BUTTON_EXPENSE_CONFIRM,
     BUTTON_EXPENSE_CANCEL, BUTTON_EXPENSE_DEBTS, BUTTON_EXPENSE_CREDITS,BUTTON_EXPENSE_PAY, BUTTON_EXPENSE_PAY_CONFIRM, BUTTON_EXPENSE_PAY_CANCEL, BUTTON_LOGOUT, BUTTON_USERS, BUTTON_ALL_TRANSACTIONS,BUTTON_RECENT_TRANSACTIONS,
     BUTTON_SEARCH_TRANSACTION, BUTTON_ACTIVATE, BUTTON_DEACTIVATE,BUTTON_HISTORY_MONTH, BUTTON_HISTORY_CUSTOM,
     BUTTON_HISTORY_ALL,BUTTON_SEARCH_MY_TRANSACTION,BUTTON_BACK,BUTTON_BACK_PREVIOUS,BUTTON_SWITCH_USER, BUTTON_SWITCH_ADMIN,

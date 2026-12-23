@@ -14,14 +14,6 @@ from telegram.ext import (
 from main.database.connection import pool
 from main.repositories.expenseparticipants_repository import ExpenseParticipantsRepository
 from main.repositories.shared_expanse_repository import SharedExpensesRepository
-from main.robot.handlers.user_handlers.expense_manage import (
-    cancel_expense_delete,
-    confirm_expense_delete,
-    receive_expense_delete_id,
-    remind_expense_delete_confirm,
-    show_my_expenses,
-    start_expense_delete,
-)
 from main.repositories.transaction_repositories import TransactionRepositories
 from main.repositories.user_repositories import UserRepositories
 from main.robot.handlers.admin_handlers.common import switch_to_admin_menu, switch_to_user_menu
@@ -65,6 +57,32 @@ from main.robot.handlers.user_handlers.expense_pay import (
     start_expense_pay,
 )
 
+from main.robot.handlers.user_handlers.expense_manage import (
+    cancel_expense_delete,
+    confirm_expense_delete,
+    receive_expense_delete_id,
+    remind_expense_delete_confirm,
+    show_my_expenses,
+    start_expense_delete,
+)
+from main.robot.handlers.user_handlers.expense_edit import (
+    cancel_expense_edit,
+    change_total_no,
+    change_total_yes,
+    confirm_expense_edit,
+    edit_add,
+    edit_remove,
+    edit_share,
+    receive_expense_edit_account,
+    receive_expense_edit_amount,
+    receive_expense_edit_id,
+    receive_expense_edit_total,
+    remind_expense_edit_confirm,
+    remind_expense_edit_menu,
+    remind_expense_edit_total,
+    save_expense_edit,
+    start_expense_edit,
+)
 from main.robot.handlers.user_handlers.payment import (
     back_to_payment_menu,
     receive_payment_amount,
@@ -115,6 +133,13 @@ from main.robot.states import (
     EXPENSE_PAY_CONFIRM,
     EXPENSE_DELETE_ID,
     EXPENSE_DELETE_CONFIRM,
+    EXPENSE_EDIT_ID,
+    EXPENSE_EDIT_ASK_TOTAL,
+    EXPENSE_EDIT_TOTAL,
+    EXPENSE_EDIT_MENU,
+    EXPENSE_EDIT_ACCOUNT,
+    EXPENSE_EDIT_AMOUNT,
+    EXPENSE_EDIT_CONFIRM,
 
 )
 from main.service.emailservice import EmailService
@@ -242,6 +267,13 @@ def build_application() -> Application:
         EXPENSE_PAY_CONFIRM: remind_expense_pay_confirm,
         EXPENSE_DELETE_ID: receive_expense_delete_id,
         EXPENSE_DELETE_CONFIRM: remind_expense_delete_confirm,
+        EXPENSE_EDIT_ID: receive_expense_edit_id,
+        EXPENSE_EDIT_ASK_TOTAL: remind_expense_edit_total,
+        EXPENSE_EDIT_TOTAL: receive_expense_edit_total,
+        EXPENSE_EDIT_MENU: remind_expense_edit_menu,
+        EXPENSE_EDIT_ACCOUNT: receive_expense_edit_account,
+        EXPENSE_EDIT_AMOUNT: receive_expense_edit_amount,
+        EXPENSE_EDIT_CONFIRM: remind_expense_edit_confirm,
     
     }
     menu_conversation = ConversationHandler(
@@ -261,6 +293,15 @@ def build_application() -> Application:
             button(messages.BUTTON_EXPENSE_DELETE, start_expense_delete),
             button(messages.BUTTON_EXPENSE_DELETE_CONFIRM, confirm_expense_delete),
             button(messages.BUTTON_EXPENSE_DELETE_CANCEL, cancel_expense_delete),
+            button(messages.BUTTON_EXPENSE_EDIT, start_expense_edit),
+            button(messages.BUTTON_EXPENSE_EDIT_YES, change_total_yes),
+            button(messages.BUTTON_EXPENSE_EDIT_NO, change_total_no),
+            button(messages.BUTTON_EXPENSE_EDIT_SHARE, edit_share),
+            button(messages.BUTTON_EXPENSE_EDIT_ADD, edit_add),
+            button(messages.BUTTON_EXPENSE_EDIT_REMOVE, edit_remove),
+            button(messages.BUTTON_EXPENSE_EDIT_SAVE, save_expense_edit),
+            button(messages.BUTTON_EXPENSE_EDIT_CONFIRM, confirm_expense_edit),
+            button(messages.BUTTON_EXPENSE_EDIT_CANCEL, cancel_expense_edit),
             button(messages.BUTTON_EXPENSE_FINISH, finish_expense_participants),
             button(messages.BUTTON_EXPENSE_CONFIRM, confirm_expense),
             button(messages.BUTTON_EXPENSE_CANCEL, cancel_expense_new),

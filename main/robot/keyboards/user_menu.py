@@ -34,9 +34,8 @@ def payment_amount_menu():
 def expense_menu():
     """منوی دنگ. دکمه‌های دیگر آن در قدم‌های بعد اضافه می‌شوند."""
     keyboard = [
-        [KeyboardButton(messages.BUTTON_EXPENSE_NEW)],
-        [KeyboardButton(messages.BUTTON_EXPENSE_MINE),
-        KeyboardButton(messages.BUTTON_EXPENSE_DELETE)],
+        [KeyboardButton(messages.BUTTON_EXPENSE_NEW), KeyboardButton(messages.BUTTON_EXPENSE_EDIT)],
+        [KeyboardButton(messages.BUTTON_EXPENSE_MINE), KeyboardButton(messages.BUTTON_EXPENSE_DELETE)],
         [KeyboardButton(messages.BUTTON_EXPENSE_DEBTS),
         KeyboardButton(messages.BUTTON_EXPENSE_CREDITS)],
         [KeyboardButton(messages.BUTTON_BACK)],
@@ -85,6 +84,30 @@ def expense_delete_confirm_menu():
         [KeyboardButton(messages.BUTTON_EXPENSE_DELETE_CANCEL)],
     ]
     return ReplyKeyboardMarkup(keyboard, resize_keyboard=True)
+
+def _keyboard(*rows):
+    return ReplyKeyboardMarkup([[KeyboardButton(title) for title in row] for row in rows], resize_keyboard=True)
+
+def expense_edit_cancel_menu():
+    return _keyboard([messages.BUTTON_EXPENSE_EDIT_CANCEL])
+
+def expense_edit_total_menu():
+    return _keyboard(
+        [messages.BUTTON_EXPENSE_EDIT_YES],
+        [messages.BUTTON_EXPENSE_EDIT_NO],
+        [messages.BUTTON_EXPENSE_EDIT_CANCEL],
+    )
+
+def expense_edit_menu():
+    return _keyboard(
+        [messages.BUTTON_EXPENSE_EDIT_SHARE],
+        [messages.BUTTON_EXPENSE_EDIT_ADD, messages.BUTTON_EXPENSE_EDIT_REMOVE],
+        [messages.BUTTON_EXPENSE_EDIT_SAVE],
+        [messages.BUTTON_EXPENSE_EDIT_CANCEL],
+    )
+
+def expense_edit_confirm_menu():
+    return _keyboard([messages.BUTTON_EXPENSE_EDIT_CONFIRM], [messages.BUTTON_EXPENSE_EDIT_CANCEL])
 
 def history_menu():
     keyboard = [
