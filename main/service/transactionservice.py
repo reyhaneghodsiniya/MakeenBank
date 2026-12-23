@@ -181,8 +181,6 @@ class TransactionService(BaseServices):
     
     async def show_user_expense_chart(self, user_id, conn=None):
         expenses = await self.transaction_repository.get_user_monthly_expenses(user_id, conn)
-
         if not expenses:
             return None
-
         return create_expense_chart(expenses)
