@@ -5,6 +5,7 @@ from telegram.ext import TypeHandler
 from telegram.request import HTTPXRequest
 import logging
 import os
+import httpx
 
 from dotenv import load_dotenv
 from telegram.ext import (
@@ -200,17 +201,21 @@ def build_application() -> Application:
     # سرویس ایمیل را یک‌بار می‌سازیم و به سرویس‌هایی که ایمیل می‌فرستند می‌دهیم
     email_service = EmailService()
 
-    request = HTTPXRequest(
-    connect_timeout=30,
-    read_timeout=30,
-    write_timeout=30,
-    pool_timeout=30,
-    )
+    def ipv4_request():
+        # آدرس 0.0.0.0 یعنی اتصال‌ها فقط از IPv4 باز شوند (IPv6 این سرور کار نمی‌کند)
+        return HTTPXRequest(
+            connect_timeout=30,
+            read_timeout=30,
+            write_timeout=30,
+            pool_timeout=30,
+            httpx_kwargs={"transport": httpx.AsyncHTTPTransport(local_address="0.0.0.0")},
+        )
 
     application = (
         Application.builder()
         .token(token)
-        .request(request)
+        .request(ipv4_request())
+        .get_updates_request(ipv4_request())
         .post_init(post_init)
         .post_shutdown(post_shutdown)
         .build()
