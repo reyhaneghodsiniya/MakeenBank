@@ -72,3 +72,18 @@ class TransactionRepositories(BaseRepositories):
             (),
             conn=conn
         )
+        
+    async def get_user_monthly_expenses(self, user_id, conn=None):
+        return await self.fetchall(
+            """
+            SELECT transaction_category, SUM(amount) AS total
+            FROM transactions
+            WHERE user_id = %s
+            AND transaction_type = 'withdraw'
+            AND transaction_category IS NOT NULL
+            AND created_at >= NOW() - INTERVAL '1 month'
+            GROUP BY transaction_category
+            """,
+            (user_id,),
+            conn=conn
+        )

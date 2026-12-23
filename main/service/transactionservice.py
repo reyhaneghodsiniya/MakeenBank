@@ -1,5 +1,5 @@
 from main.service.baseservice import BaseServices
-
+from main.utils.expense_chart import create_expense_chart
 
 class InsufficientBalanceError(ValueError):
     """موجودی برای این عملیات کافی نیست."""
@@ -12,14 +12,16 @@ class ReceiverNotFoundError(ValueError):
 class SelfTransferError(ValueError):
     """انتقال به حساب خود مجاز نیست."""
 
-
 VALID_PAYMENT_CATEGORIES = {
-    "mobile_charge",
-    "bill_payment",
-    "internet_package",
-    "gift_card",
+    "food",
+    "shopping",
+    "transport",
+    "health",
+    "services",
+    "cash_withdrawal",
     "other"
 }
+
 class TransactionService(BaseServices):
 
     def __init__(self, pool, user_repository, transaction_repository,email_service):
@@ -51,7 +53,6 @@ class TransactionService(BaseServices):
         
     async def deposit(self, user_id, amount,transaction_category= None,conn=None):
         self._validate_amount(amount)
-
         if conn is not None:
             await self._change_balance(user_id, amount, "deposit",transaction_category, conn)
         else:
@@ -68,8 +69,10 @@ class TransactionService(BaseServices):
                 except Exception:
                     pass
                 
-    async def withdraw(self, user_id, amount,transaction_category=None, conn=None):
+    async def withdraw(self, user_id, amount,transaction_category, conn=None):
         self._validate_amount(amount)
+        if transaction_category is not None and transaction_category not in VALID_PAYMENT_CATEGORIES:
+            raise ValueError("Invalid payment category.")
         if conn is not None:
             await self._check_balance(user_id, amount, conn)
             await self._change_balance(user_id, amount, "withdraw",transaction_category,conn)
@@ -127,28 +130,27 @@ class TransactionService(BaseServices):
         receiver_id = receiver.user_id
         for id in sorted([user_id, receiver_id]):
             await self.user_repository.get_user_balance_for_update(id, conn=conn)
-        await self.withdraw(user_id, amount, transaction_category, conn=conn)
-        await self.deposit(receiver_id, amount, transaction_category, conn=conn)
+        await self._check_balance(user_id, amount, conn)
+        await self.user_repository.update_balance(user_id, -amount, conn=conn)
+        await self.user_repository.update_balance(receiver_id, amount, conn=conn)
+        await self.transaction_repository.add_transaction(
+            {   "user_id": user_id,
+                "transaction_type": "transfer",
+                "transaction_category": None,
+                "amount": amount
+            },
+            conn=conn
+        )
+        await self.transaction_repository.add_transaction(
+            {   "user_id": receiver_id,
+                "transaction_type": "transfer",
+                "transaction_category": None,
+                "amount": amount
+            },
+            conn=conn
+        )
         return receiver_id
-                
-    async def payment(self, user_id, amount, transaction_category):
-        self._validate_amount(amount)
-        if transaction_category not in VALID_PAYMENT_CATEGORIES:
-            raise ValueError("Invalid payment category.")
-        async with self.get_connection_and_transaction() as conn:
-                await self._check_balance(user_id, amount, conn)
-                await self._change_balance(user_id,amount,"payment",transaction_category,conn)
-        email = await self.user_repository.get_user_email(user_id)
-        if email:
-            try:
-                await self.email_service.send_email(
-                    email,
-                    "Payment Notification",
-                    f"Payment of {amount} for {transaction_category} was successful."
-                )
-            except Exception:
-                pass
-                    
+                  
     async def search_transaction(self,admin_id,transaction_id,conn=None):
         await self.check_admin(admin_id,conn)
         return await self.transaction_repository.get_transacton_by_id(transaction_id,conn)
@@ -176,3 +178,9 @@ class TransactionService(BaseServices):
     
     async def show_user_transaction_by_id(self, user_id, transaction_id, conn=None):
         return await self.transaction_repository.get_user_transacton_by_id(transaction_id, user_id, conn)
+    
+    async def show_user_expense_chart(self, user_id, conn=None):
+        expenses = await self.transaction_repository.get_user_monthly_expenses(user_id, conn)
+        if not expenses:
+            return None
+        return create_expense_chart(expenses)
