@@ -107,7 +107,12 @@ from main.robot.handlers.user_handlers.transfer import (
     receive_transfer_amount,
     start_transfer,
 )
-from main.robot.handlers.user_handlers.withdraw import receive_withdraw_amount, start_withdraw
+from main.robot.handlers.user_handlers.withdraw import (
+    back_to_withdraw_category,
+    receive_withdraw_amount,
+    receive_withdraw_category,
+    start_withdraw,
+)
 from main.robot import messages
 from main.robot.states import (
     ADMIN_ACTIVATE,
@@ -140,6 +145,7 @@ from main.robot.states import (
     EXPENSE_EDIT_ACCOUNT,
     EXPENSE_EDIT_AMOUNT,
     EXPENSE_EDIT_CONFIRM,
+    WITHDRAW_CATEGORY,
 
 )
 from main.service.emailservice import EmailService
@@ -248,6 +254,7 @@ def build_application() -> Application:
 
     states = {
         DEPOSIT_AMOUNT: receive_deposit_amount,
+        WITHDRAW_CATEGORY: receive_withdraw_category,
         WITHDRAW_AMOUNT: receive_withdraw_amount,
         TRANSFER_ACCOUNT: receive_transfer_account,
         TRANSFER_AMOUNT: receive_transfer_amount,
@@ -284,7 +291,7 @@ def build_application() -> Application:
             button(messages.BUTTON_WITHDRAW, start_withdraw),
             button(messages.BUTTON_TRANSFER, start_transfer),
             button(messages.BUTTON_PAYMENT, start_payment),
-            button(messages.BUTTON_BACK_PREVIOUS, back_to_payment_menu),
+            button(messages.BUTTON_BACK_PREVIOUS, back_to_withdraw_category),
 
             button(messages.BUTTON_HISTORY, start_history),
             button(messages.BUTTON_EXPENSE, start_expense),

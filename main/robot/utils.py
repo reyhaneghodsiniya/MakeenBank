@@ -26,7 +26,7 @@ def normalize_number(text: str) -> str:
 def format_transaction(t) -> str:
     kind = messages.TRANSACTION_TYPES.get(t.transaction_type, t.transaction_type)
     if t.transaction_category:
-        kind += f" ({messages.PAYMENT_CATEGORIES.get(t.transaction_category, t.transaction_category)})"
+        kind += f" ({messages.WITHDRAW_CATEGORIES.get(t.transaction_category, t.transaction_category)})"
     return f"#{t.transaction_id} | {kind} | {t.amount:,.2f} | {t.created_at:%Y-%m-%d %H:%M}"
 
 

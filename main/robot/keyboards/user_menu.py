@@ -31,6 +31,17 @@ def payment_amount_menu():
     """کیبورد مرحله وارد کردن مبلغ پرداخت: فقط «بازگشت به منوی قبلی»."""
     return ReplyKeyboardMarkup([[KeyboardButton(messages.BUTTON_BACK_PREVIOUS)]], resize_keyboard=True)
 
+def withdraw_category_menu():
+    """کیبورد انتخاب دسته‌بندی برداشت: هر دو دسته در یک ردیف."""
+    titles = list(messages.WITHDRAW_CATEGORIES.values())
+    keyboard = [[KeyboardButton(t) for t in titles[i:i + 2]] for i in range(0, len(titles), 2)]
+    keyboard.append([KeyboardButton(messages.BUTTON_BACK)])
+    return ReplyKeyboardMarkup(keyboard, resize_keyboard=True)
+
+def withdraw_amount_menu():
+    """کیبورد مرحله مبلغ برداشت: برگشت به انتخاب دسته‌بندی."""
+    return ReplyKeyboardMarkup([[KeyboardButton(messages.BUTTON_BACK_PREVIOUS)]], resize_keyboard=True)
+
 def expense_menu():
     """منوی دنگ. دکمه‌های دیگر آن در قدم‌های بعد اضافه می‌شوند."""
     keyboard = [
