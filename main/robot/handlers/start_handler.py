@@ -28,5 +28,5 @@ async def start_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
        # status == "register": ثبت‌نام از ایمیل شروع می‌شود، بعد PIN
     await update.message.reply_text(messages.NOT_REGISTERED)
-    await update.message.reply_text(messages.ASK_EMAIL)
+    await update.message.reply_text(messages.ASK_EMAIL, reply_markup=email_menu())
     return REGISTER_EMAIL
