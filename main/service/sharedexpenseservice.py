@@ -39,8 +39,15 @@ class ExpenseService(BaseService):
             result = await self.expense_repository.attribute_exists(data, conn=conn) # for update 
             if not result:
                 raise ValueError("Expense not found or creator is not authorized.")
+            participants = await self.expense_participant_repository.get_participants_by_expense_id(expense_id, conn)
 
-            await self.expense_repository.delete_shared_expense(data,conn=conn)    
+            await self.expense_repository.delete_shared_expense(data,conn=conn)
+        for user_id in participants:
+         await self.transaction_service.notify_user(
+            user_id,
+            "حذف دنگ",
+            f"دنگ شماره {expense_id} توسط سازنده حذف شد.")
+    
     async def validate_expense(self,expense_id, conn=None):
         expense=await self.expense_repository.get_expense_by_id(expense_id,conn)
         participants= await  self.expense_participant_repository.get_participants_by_expense_id(expense_id,conn)
