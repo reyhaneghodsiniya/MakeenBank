@@ -92,6 +92,16 @@ class TransactionService(BaseServices):
             async with self.get_connection_and_transaction() as conn:
                 await self.withdraw(user_id, amount, conn=conn)
                 await self.deposit(receiver_id, amount, conn=conn)
+             # ایمیل به فرستنده
+            await self.notify_user(user_id,
+               "انتقال وجه موفق",
+               f"مبلغ {amount} تومان با موفقیت از حساب شما به حساب مقصد منتقل شد."
+             )
+              # ایمیل به گیرنده
+            await self.notify_user(receiver_id,
+              "واریز وجه موفق",
+                f"مبلغ {amount} تومان از طریق انتقال وجه به حساب شما واریز شد."
+             )
     async def payment(self, user_id, amount, transaction_category):
         self._validate_amount(amount)
         if transaction_category not in VALID_PAYMENT_CATEGORIES:
@@ -99,6 +109,12 @@ class TransactionService(BaseServices):
         async with self.get_connection_and_transaction() as conn:
                 await self._check_balance(user_id, amount, conn)
                 await self._change_balance(user_id,amount,"payment",transaction_category,conn)
+        await self.notify_user(
+            user_id,
+         "پرداخت موفق",
+         f"پرداخت شما به مبلغ {amount} تومان با موفقیت انجام شد.\n"
+         f"دسته‌بندی پرداخت: {transaction_category}"
+        )
                 
     async def search_transaction(self,admin_id,transaction_id):
         await self.check_admin(admin_id)
