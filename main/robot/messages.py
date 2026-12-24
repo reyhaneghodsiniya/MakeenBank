@@ -230,16 +230,14 @@ EXPENSE_EDITED = "دنگ #{expense_id} ویرایش شد ✅\nموجودی شم�
 EXPENSE_EDIT_CANCELLED = "ویرایش لغو شد."
 
 
-
-
 WITHDRAW_CATEGORIES = {
-    "food": "خوراک",
-    "shopping": "خرید",
-    "transport": "حمل‌ونقل",
-    "health": "سلامت و درمان",
-    "services": "خدمات",
-    "cash_withdrawal": "برداشت نقدی",
-    "other": "سایر",
+    "food": "🍔 خوراک",
+    "shopping": "👗 پوشاک",
+    "transport": "🚕 حمل‌ونقل",
+    "health": "💊 سلامت و درمان",
+    "services": "🛠️ خدمات",
+    "cash_withdrawal": "💵 برداشت نقدی",
+    "other": "📦 سایر",
 }
 ASK_WITHDRAW_CATEGORY = "دسته‌بندی برداشت را انتخاب کنید. برای لغو /cancel را بزنید."
 

@@ -1,7 +1,3 @@
-import time
-from datetime import datetime, timezone
-from telegram import Update
-from telegram.ext import TypeHandler
 from telegram.request import HTTPXRequest
 import logging
 import os
@@ -175,19 +171,6 @@ async def post_shutdown(application: Application):
     await pool.close()
     logger.info("Database pool closed")
 
-async def log_start(update, context):
-    message = update.message
-    if message:
-        lag = (datetime.now(timezone.utc) - message.date).total_seconds()
-        context.chat_data["started"] = time.monotonic()
-        logger.info("TIMING received after %.1f s", lag)
-
-
-async def log_end(update, context):
-    started = context.chat_data.pop("started", None) if update.message else None
-    if started is not None:
-        logger.info("TIMING handled in %.1f s", time.monotonic() - started)
-
 
 def build_application() -> Application:
     token = os.getenv("BOT_TOKEN")
@@ -359,7 +342,5 @@ def build_application() -> Application:
     # این دو باید آخر باشند: فقط وقتی اجرا می‌شوند که هیچ گفتگویی پیام را نگرفته باشد
     application.add_handler(CommandHandler("cancel", cancel_handler, filters=private))
     application.add_handler(MessageHandler(private & filters.TEXT, unknown_handler))
-    application.add_handler(TypeHandler(Update, log_start), group=-1)
-    application.add_handler(TypeHandler(Update, log_end), group=1)
     application.add_error_handler(error_handler)
     return application
