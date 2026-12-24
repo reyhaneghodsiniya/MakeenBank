@@ -11,7 +11,7 @@ from telegram.ext import ContextTypes, ConversationHandler
 
 from main.robot import messages
 from main.robot.handlers.auth import SESSION_KEY
-from main.robot.keyboards.user_menu import user_menu
+from main.robot.keyboards.user_menu import email_menu, user_menu
 from main.robot.states import REGISTER_EMAIL, REGISTER_PIN
 from main.robot.utils import parse_email
 from main.service.usersevice import EmailAlreadyUsedError

@@ -2,6 +2,7 @@ from telegram import Update
 from telegram.ext import ContextTypes, ConversationHandler
 
 from main.robot import messages
+from main.robot.keyboards.user_menu import email_menu
 from main.robot.states import LOGIN_PIN, REGISTER_EMAIL
 
 

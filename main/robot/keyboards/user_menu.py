@@ -124,3 +124,7 @@ def history_menu():
         resize_keyboard=True,
         one_time_keyboard=False
     )
+
+def email_menu():
+    """کیبورد مرحله ایمیل: امکان رد کردن."""
+    return ReplyKeyboardMarkup([[KeyboardButton(messages.BUTTON_SKIP_EMAIL)]], resize_keyboard=True)
