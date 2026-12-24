@@ -18,6 +18,13 @@ class ExpenseService(BaseService):
                 participant = {**user, 'expense_id': expense_id} # اگه رول بک شد به هر دلیلی دیکشنری یوزر تغییر نکنه
                 await self.expense_participant_repository.add_expense_participant(participant,conn)
             await self.expense_participant_repository.update_participant_paid_status(creator_id,expense_id,conn)
+        for user in users:
+            if user['user_id'] == creator_id:
+                continue
+            await self.transaction_service.notify_user(
+            user['user_id'],
+            "ثبت دنگ جدید",
+            f"دنگ جدید ثبت شد. سهم شما {user['amount']} تومان است.")
     
     def validate_expense_share(self, total_amount, users: list[dict]):
         result = 0
@@ -33,7 +40,7 @@ class ExpenseService(BaseService):
             if not result:
                 raise ValueError("Expense not found or creator is not authorized.")
 
-            await self.expense_repository.delete_shared_expense(data,conn=conn)
+            await self.expense_repository.delete_shared_expense(data,conn=conn)    
     async def validate_expense(self,expense_id, conn=None):
         expense=await self.expense_repository.get_expense_by_id(expense_id,conn)
         participants= await  self.expense_participant_repository.get_participants_by_expense_id(expense_id,conn)
