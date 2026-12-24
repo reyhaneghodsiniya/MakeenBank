@@ -105,6 +105,11 @@ class ExpenseService(BaseService):
                         raise ValueError("User is not a participant.")
                     await self.expense_participant_repository.update_expense_participant_by_amount(user_id, expense_id, amount,conn)
             await self.validate_expense(expense_id, conn)
+
+        for user_id in participant:
+            await self.transaction_service.notify_user(user_id,
+            "ویرایش دنگ",
+            f"دنگ شماره {expense_id} توسط سازنده ویرایش شد.")
 # {'add_user':[{12:3000},{13,14000}],"total_amount":20000,'remove_user':[2,3,0000]}
 
     async def show_participants_expense(self,user_id,expense_id):
@@ -139,6 +144,14 @@ class ExpenseService(BaseService):
             creator= await self.user_repository.get_user_by_id(expense.creator_id)
             await self.transaction_service.transfer(user_id,creator.account_number,user.amount,conn)
             await self.expense_participant_repository.update_participant_paid_status(user_id, expense_id,conn)
+            payer = await self.user_repository.get_user_by_id(user_id)
+        await self.transaction_service.notify_user(user_id,
+            "پرداخت دنگ موفق",
+            f"سهم شما به مبلغ {user.amount} تومان با موفقیت پرداخت شد.")
+        await self.transaction_service.notify_user(expense.creator_id,
+            "پرداخت سهم دنگ",
+            f"{payer.username} سهم دنگ خود به مبلغ {user.amount} تومان را پرداخت کرد."
+)
 
     async def show_user_debt(self,user_id):
         async with self.get_connection_and_transaction() as conn:
