@@ -34,3 +34,4 @@ EXPENSE_EDIT_ACCOUNT = 27
 EXPENSE_EDIT_AMOUNT = 28
 EXPENSE_EDIT_CONFIRM = 29
 WITHDRAW_CATEGORY = 30  # منتظر دسته‌بندی برداشت
+PROFILE_EMAIL = 31  # منتظر ایمیل جدید (از بخش پروفایل)

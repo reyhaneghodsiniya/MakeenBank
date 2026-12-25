@@ -87,6 +87,7 @@ from main.robot.handlers.user_handlers.expense_edit import (
 
 from main.robot.handlers.user_handlers.show_balance import show_balance
 from main.robot.handlers.user_handlers.show_profile import show_profile
+from main.robot.handlers.user_handlers.email_change import receive_new_email, start_email_change
 from main.robot.handlers.user_handlers.transaction_history import (
     start_history,
     show_month_history,
@@ -140,6 +141,7 @@ from main.robot.states import (
     EXPENSE_EDIT_AMOUNT,
     EXPENSE_EDIT_CONFIRM,
     WITHDRAW_CATEGORY,
+    PROFILE_EMAIL,
 
 )
 from main.service.emailservice import EmailService
@@ -256,6 +258,7 @@ def build_application() -> Application:
         DEPOSIT_AMOUNT: receive_deposit_amount,
         WITHDRAW_CATEGORY: receive_withdraw_category,
         WITHDRAW_AMOUNT: receive_withdraw_amount,
+        PROFILE_EMAIL: receive_new_email,
         TRANSFER_ACCOUNT: receive_transfer_account,
         TRANSFER_AMOUNT: receive_transfer_amount,
         ADMIN_DEACTIVATE: receive_deactivate_account,
@@ -285,6 +288,8 @@ def build_application() -> Application:
         entry_points=[
             button(messages.BUTTON_BALANCE, show_balance),
             button(messages.BUTTON_PROFILE, show_profile),
+            button(messages.BUTTON_EMAIL_ADD, start_email_change),
+            button(messages.BUTTON_EMAIL_CHANGE, start_email_change),
             button(messages.BUTTON_DEPOSIT, start_deposit),
             button(messages.BUTTON_WITHDRAW, start_withdraw),
             button(messages.BUTTON_TRANSFER, start_transfer),

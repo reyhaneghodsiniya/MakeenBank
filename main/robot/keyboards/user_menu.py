@@ -125,6 +125,15 @@ def history_menu():
         one_time_keyboard=False
     )
 
+def profile_menu(has_email):
+    """کیبورد صفحه پروفایل: افزودن یا تغییر ایمیل، و بازگشت."""
+    title = messages.BUTTON_EMAIL_CHANGE if has_email else messages.BUTTON_EMAIL_ADD
+    return _keyboard([title], [messages.BUTTON_BACK])
+
+def email_change_menu():
+    """کیبورد مرحله وارد کردن ایمیل جدید: فقط انصراف."""
+    return _keyboard([messages.BUTTON_BACK])
+
 def email_menu():
     """کیبورد مرحله ایمیل: امکان رد کردن."""
     return ReplyKeyboardMarkup([[KeyboardButton(messages.BUTTON_SKIP_EMAIL)]], resize_keyboard=True)
