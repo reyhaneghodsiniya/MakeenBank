@@ -1,9 +1,10 @@
 """همه متن‌هایی که ربات به کاربر نشان می‌دهد، یک‌جا."""
 
 WELCOME = "به MakeenBank خوش آمدید 🏦"
-
-NOT_REGISTERED = "شما هنوز حساب ندارید. برای ساخت حساب، اول ایمیل و بعد یک PIN ده‌رقمی لازم است."
-ASK_EMAIL = "ایمیل خود را وارد کنید (اعلان تراکنش‌ها و دنگ‌ها به این ایمیل ارسال می‌شود)."
+NOT_REGISTERED = "شما هنوز حساب ندارید. بیایید یک حساب بسازیم."
+ASK_EMAIL = "ایمیل خود را وارد کنید تا اعلان‌ها برایتان ارسال شود، یا «⏭ رد کردن» را بزنید."
+BUTTON_SKIP_EMAIL = "⏭ رد کردن"
+ASK_REGISTER_PIN_NO_EMAIL = "بدون ایمیل ادامه می‌دهیم.\nحالا یک PIN ده‌رقمی عددی انتخاب و ارسال کنید."
 INVALID_EMAIL = "ایمیل نامعتبر است. یک ایمیل درست، مثل name@example.com، وارد کنید."
 EMAIL_ALREADY_USED = "این ایمیل قبلاً برای حساب دیگری ثبت شده است. ایمیل دیگری وارد کنید."
 ASK_REGISTER_PIN = "ایمیل ثبت شد ✅\nحالا یک PIN ده‌رقمی عددی انتخاب و ارسال کنید."
@@ -101,6 +102,11 @@ PROFILE = (
     "تاریخ ساخت حساب: {created_at}"
 )
 EMAIL_NOT_SET = "ثبت نشده"  # برای کاربرانی که قبل از اضافه شدن ایمیل ثبت‌نام کرده‌اند
+BUTTON_EMAIL_ADD = "➕ افزودن ایمیل"
+BUTTON_EMAIL_CHANGE = "✏️ تغییر ایمیل"
+ASK_NEW_EMAIL = "ایمیل جدید را وارد کنید.\nبرای انصراف «🔙 بازگشت به منوی اصلی» را بزنید."
+SAME_EMAIL = "این ایمیل فعلی شماست. ایمیل دیگری وارد کنید یا بازگشت را بزنید."
+EMAIL_SAVED = "ایمیل ذخیره شد ✅\nایمیل شما: {email}"
 BUTTON_DEPOSIT = "واریز وجه"
 BUTTON_WITHDRAW = "برداشت وجه"
 BUTTON_TRANSFER = "انتقال وجه"
@@ -230,16 +236,14 @@ EXPENSE_EDITED = "دنگ #{expense_id} ویرایش شد ✅\nموجودی شم�
 EXPENSE_EDIT_CANCELLED = "ویرایش لغو شد."
 
 
-
-
 WITHDRAW_CATEGORIES = {
-    "food": "خوراک",
-    "shopping": "خرید",
-    "transport": "حمل‌ونقل",
-    "health": "سلامت و درمان",
-    "services": "خدمات",
-    "cash_withdrawal": "برداشت نقدی",
-    "other": "سایر",
+    "food": "🍔 خوراک",
+    "shopping": "👗 پوشاک",
+    "transport": "🚕 حمل‌ونقل",
+    "health": "💊 سلامت و درمان",
+    "services": "🛠️ خدمات",
+    "cash_withdrawal": "💵 برداشت نقدی",
+    "other": "📦 سایر",
 }
 ASK_WITHDRAW_CATEGORY = "دسته‌بندی برداشت را انتخاب کنید. برای لغو /cancel را بزنید."
 
@@ -256,8 +260,8 @@ MENU_BUTTONS = [
     BUTTON_EXPENSE_EDIT_CONFIRM,
     BUTTON_EXPENSE_EDIT_CANCEL,
     BUTTON_EXPENSE_DELETE, BUTTON_EXPENSE_DELETE_CONFIRM, BUTTON_EXPENSE_DELETE_CANCEL,
-    BUTTON_EXPENSE_MINE,
-    BUTTON_BALANCE,BUTTON_PROFILE, BUTTON_DEPOSIT, BUTTON_WITHDRAW, BUTTON_TRANSFER,
+    BUTTON_EXPENSE_MINE,BUTTON_EMAIL_ADD, BUTTON_EMAIL_CHANGE,
+    BUTTON_BALANCE,BUTTON_PROFILE, BUTTON_DEPOSIT, BUTTON_WITHDRAW, BUTTON_TRANSFER,BUTTON_CHART,
     BUTTON_HISTORY,BUTTON_EXPENSE, BUTTON_EXPENSE_NEW, BUTTON_EXPENSE_FINISH,BUTTON_EXPENSE_CONFIRM,
     BUTTON_EXPENSE_CANCEL, BUTTON_EXPENSE_DEBTS, BUTTON_EXPENSE_CREDITS,BUTTON_EXPENSE_PAY, BUTTON_EXPENSE_PAY_CONFIRM, BUTTON_EXPENSE_PAY_CANCEL, BUTTON_LOGOUT, BUTTON_USERS, BUTTON_ALL_TRANSACTIONS,BUTTON_RECENT_TRANSACTIONS,
     BUTTON_SEARCH_TRANSACTION, BUTTON_ACTIVATE, BUTTON_DEACTIVATE,BUTTON_HISTORY_MONTH, BUTTON_HISTORY_CUSTOM,

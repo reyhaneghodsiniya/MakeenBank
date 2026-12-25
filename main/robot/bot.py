@@ -1,6 +1,7 @@
 from telegram.request import HTTPXRequest
 import logging
 import os
+import httpx
 
 from dotenv import load_dotenv
 from telegram.ext import (
@@ -86,6 +87,7 @@ from main.robot.handlers.user_handlers.expense_edit import (
 
 from main.robot.handlers.user_handlers.show_balance import show_balance
 from main.robot.handlers.user_handlers.show_profile import show_profile
+from main.robot.handlers.user_handlers.email_change import receive_new_email, start_email_change
 from main.robot.handlers.user_handlers.transaction_history import (
     start_history,
     show_month_history,
@@ -139,6 +141,7 @@ from main.robot.states import (
     EXPENSE_EDIT_AMOUNT,
     EXPENSE_EDIT_CONFIRM,
     WITHDRAW_CATEGORY,
+    PROFILE_EMAIL,
 
 )
 from main.service.emailservice import EmailService
@@ -153,7 +156,7 @@ logging.basicConfig(
     format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
     level=logging.INFO,
 )
-# کتابخانه httpx در سطح INFO آدرس درخواست‌ها را لاگ می‌کند و آدرس شامل توکن ربات است
+
 logging.getLogger("httpx").setLevel(logging.WARNING)
 
 logger = logging.getLogger(__name__)
@@ -183,17 +186,22 @@ def build_application() -> Application:
     # سرویس ایمیل را یک‌بار می‌سازیم و به سرویس‌هایی که ایمیل می‌فرستند می‌دهیم
     email_service = EmailService()
 
-    request = HTTPXRequest(
-    connect_timeout=30,
-    read_timeout=30,
-    write_timeout=30,
-    pool_timeout=30,
-    )
-
+    def ipv4_request():
+        # فقط IPv4؛ اگر اتصال برقرار نشد، تا ۳ بار دیگر تلاش می‌شود
+        return HTTPXRequest(
+            connect_timeout=5,
+            read_timeout=30,
+            write_timeout=30,
+            pool_timeout=30,
+            httpx_kwargs={
+                "transport": httpx.AsyncHTTPTransport(local_address="0.0.0.0", retries=3)
+            },
+        )
     application = (
         Application.builder()
         .token(token)
-        .request(request)
+        .request(ipv4_request())
+        .get_updates_request(ipv4_request())
         .post_init(post_init)
         .post_shutdown(post_shutdown)
         .build()
@@ -250,6 +258,7 @@ def build_application() -> Application:
         DEPOSIT_AMOUNT: receive_deposit_amount,
         WITHDRAW_CATEGORY: receive_withdraw_category,
         WITHDRAW_AMOUNT: receive_withdraw_amount,
+        PROFILE_EMAIL: receive_new_email,
         TRANSFER_ACCOUNT: receive_transfer_account,
         TRANSFER_AMOUNT: receive_transfer_amount,
         ADMIN_DEACTIVATE: receive_deactivate_account,
@@ -279,6 +288,8 @@ def build_application() -> Application:
         entry_points=[
             button(messages.BUTTON_BALANCE, show_balance),
             button(messages.BUTTON_PROFILE, show_profile),
+            button(messages.BUTTON_EMAIL_ADD, start_email_change),
+            button(messages.BUTTON_EMAIL_CHANGE, start_email_change),
             button(messages.BUTTON_DEPOSIT, start_deposit),
             button(messages.BUTTON_WITHDRAW, start_withdraw),
             button(messages.BUTTON_TRANSFER, start_transfer),
@@ -336,6 +347,5 @@ def build_application() -> Application:
     # این دو باید آخر باشند: فقط وقتی اجرا می‌شوند که هیچ گفتگویی پیام را نگرفته باشد
     application.add_handler(CommandHandler("cancel", cancel_handler, filters=private))
     application.add_handler(MessageHandler(private & filters.TEXT, unknown_handler))
-
     application.add_error_handler(error_handler)
     return application

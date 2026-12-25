@@ -1,35 +1,37 @@
-"""ثبت‌نام در دو مرحله: اول ایمیل (REGISTER_EMAIL)، بعد PIN ده‌رقمی (REGISTER_PIN).
-
-ایمیل را اول می‌گیریم و موقتاً در context.user_data نگه می‌داریم؛ PIN آخر می‌آید تا
-همان لحظه که رسید، حساب ساخته شود و PIN هیچ‌جا نگه داشته نشود.
-"""
+"""ثبت‌نام در دو مرحله: اول ایمیل (REGISTER_EMAIL)، بعد PIN ده‌رقمی (REGISTER_PIN)."""
 
 import logging
 
-from telegram import Update
+from telegram import ReplyKeyboardRemove, Update
 from telegram.ext import ContextTypes, ConversationHandler
 
 from main.robot import messages
 from main.robot.handlers.auth import SESSION_KEY
-from main.robot.keyboards.user_menu import user_menu
+from main.robot.keyboards.user_menu import email_menu, user_menu
 from main.robot.states import REGISTER_EMAIL, REGISTER_PIN
 from main.robot.utils import parse_email
 from main.service.usersevice import EmailAlreadyUsedError
 
 logger = logging.getLogger(__name__)
 
-EMAIL_KEY = "register_email"  # ایمیل تأییدشده، تا رسیدن PIN در user_data می‌ماند
+EMAIL_KEY = "register_email"  # ایمیل (یا None اگر رد شده)، تا رسیدن PIN
 
 
 async def receive_register_email(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """حالت REGISTER_EMAIL: ایمیل را اعتبارسنجی می‌کند و می‌رود سراغ PIN."""
+    if update.message.text == messages.BUTTON_SKIP_EMAIL:
+        context.user_data[EMAIL_KEY] = None
+        await update.message.reply_text(
+            messages.ASK_REGISTER_PIN_NO_EMAIL, reply_markup=ReplyKeyboardRemove()
+        )
+        return REGISTER_PIN
+
     email = parse_email(update.message.text)
     if email is None:
         await update.message.reply_text(messages.INVALID_EMAIL)
         return REGISTER_EMAIL
 
     context.user_data[EMAIL_KEY] = email
-    await update.message.reply_text(messages.ASK_REGISTER_PIN)
+    await update.message.reply_text(messages.ASK_REGISTER_PIN, reply_markup=ReplyKeyboardRemove())
     return REGISTER_PIN
 
 
@@ -44,11 +46,11 @@ async def receive_register_pin(update: Update, context: ContextTypes.DEFAULT_TYP
     except Exception:
         logger.warning("Could not delete the PIN message")
 
-    # اگر ایمیل در دست نیست (مثلاً ربات وسط ثبت‌نام ری‌استارت شده)، از مرحله ایمیل شروع می‌کنیم
-    email = context.user_data.get(EMAIL_KEY)
-    if email is None:
-        await update.effective_chat.send_message(messages.REGISTER_EMAIL_LOST)
+    # کلید وجود ندارد یعنی اطلاعات گم شده (None یعنی کاربر ایمیل را رد کرده)
+    if EMAIL_KEY not in context.user_data:
+        await update.effective_chat.send_message(messages.REGISTER_EMAIL_LOST, reply_markup=email_menu())
         return REGISTER_EMAIL
+    email = context.user_data[EMAIL_KEY]
 
     if not pin.isdigit() or len(pin) != 10:
         await update.effective_chat.send_message(messages.INVALID_PIN_FORMAT)
@@ -57,16 +59,15 @@ async def receive_register_pin(update: Update, context: ContextTypes.DEFAULT_TYP
     try:
         account_number = await user_service.register(telegram_id, pin, email)
     except EmailAlreadyUsedError:
-        # باید قبل از ValueError بیاید، چون EmailAlreadyUsedError زیرمجموعه ValueError است
+        # باید قبل از ValueError بیاید، چون زیرمجموعه‌ی آن است
         context.user_data.pop(EMAIL_KEY, None)
-        await update.effective_chat.send_message(messages.EMAIL_ALREADY_USED)
+        await update.effective_chat.send_message(messages.EMAIL_ALREADY_USED, reply_markup=email_menu())
         return REGISTER_EMAIL
     except ValueError:
-        # تنها حالت واقعی: این تلگرام‌آیدی همین حالا ثبت‌نام شده (مثلاً دو بار پشت‌سرهم ارسال شد)
         await update.effective_chat.send_message(messages.ALREADY_REGISTERED)
         return ConversationHandler.END
 
-    # بعد از ثبت‌نام، کاربر را مستقیم وارد حساب می‌کنیم (PIN را همین حالا خودش ساخته)
+    # بعد از ثبت‌نام، کاربر مستقیم وارد حساب می‌شود
     user, _ = await user_service.check_user_for_login(telegram_id)
     context.user_data.clear()
     context.user_data[SESSION_KEY] = user.user_id

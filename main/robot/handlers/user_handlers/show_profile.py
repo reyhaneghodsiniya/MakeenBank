@@ -4,8 +4,9 @@ from telegram import Update
 from telegram.ext import ContextTypes, ConversationHandler
 
 from main.robot import messages
-from main.robot.handlers.auth import SESSION_KEY, check_authentication, current_menu
+from main.robot.handlers.auth import SESSION_KEY, check_authentication
 from main.robot.handlers.cancel_handler import FLOW_KEY
+from main.robot.keyboards.user_menu import profile_menu
 
 
 async def show_profile(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -31,6 +32,6 @@ async def show_profile(update: Update, context: ContextTypes.DEFAULT_TYPE):
             balance=f"{balance:,.2f}",
             created_at=f"{created_at:%Y-%m-%d %H:%M}",
         ),
-        reply_markup=current_menu(context),
+        reply_markup=profile_menu(has_email=bool(email)),
     )
     return ConversationHandler.END
