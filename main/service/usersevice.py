@@ -103,3 +103,9 @@ class UserService(BaseServices):
     
     async def show_profile(self,user_id):
         return await self.user_repository.get_profile(user_id)
+    
+    async def update_user_email(self,user_id,email,conn=None):
+        if await self.user_repository.get_by_attribute({"email":email},conn):
+                    raise EmailAlreadyUsedError("email already used")
+        await self.user_repository.update_email_user(email,user_id,conn)
+        
